@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FF801E">
+<meta name="description" content="WorldTop ∞ META 遊戲大廳：聚餐、員旅、尾牙、訓練暖場都能玩的手機連線小遊戲">
+<title>遊戲大廳｜WorldTop ∞ META</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="遊戲大廳">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Advent+Pro:wght@600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F4F5; --surface:#FFFFFF; --surface-2:#ECEEEF; --ink:#26282A; --muted:#6B7075; --line:#DDDFE0;
+  --orange:#FF801E; --orange-ink:#B85000; --orange-soft:#FFEBDA;
+  --blue:#00A3E0; --blue-ink:#0073A8; --blue-soft:#DDF3FB;
+  --graphite:#404040; --graphite-soft:#E6E7E8;
+  --shadow:0 1px 2px rgba(38,40,42,.06),0 10px 28px -14px rgba(38,40,42,.22);
+  --display:"Advent Pro","Noto Sans TC",system-ui,sans-serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#16181A; --surface:#212427; --surface-2:#2A2E31; --ink:#ECEDEE; --muted:#9AA0A6; --line:#363A3E;
+  --orange-ink:#FF9C50; --orange-soft:#3D2614; --blue-ink:#4CC6F0; --blue-soft:#0D3343;
+  --graphite:#C9CCCF; --graphite-soft:#2E3236;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 30px -14px rgba(0,0,0,.6);
+  color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:var(--body);font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+.wrap{max-width:1080px;margin:0 auto;
+  padding:max(20px,env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) max(40px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));
+  display:flex;flex-direction:column;gap:22px}
+button{font:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* header */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brandline{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.06em;color:var(--muted)}
+.brandline .dot{width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,var(--orange) 50%,var(--blue) 50%)}
+.brandline b{color:var(--orange-ink);font-weight:800}.brandline i{color:var(--blue-ink);font-style:normal;font-weight:800}
+h1{margin:4px 0 2px;font-size:clamp(30px,6vw,42px);font-weight:900;letter-spacing:.01em;line-height:1.15}
+.lede{margin:0;color:var(--muted);font-size:15px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill-btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.pill-btn.primary{background:var(--orange);border-color:var(--orange);color:#2A1300}
+.pill-btn svg{width:16px;height:16px}
+
+/* host banner */
+.hostbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--orange-soft);border:1px dashed var(--orange);border-radius:14px;padding:10px 14px;font-size:14px}
+.hostbar b{color:var(--orange-ink)}
+.hostbar .sp{flex:1}
+.hostbar button{border:0;background:transparent;color:var(--orange-ink);font-weight:700;text-decoration:underline;padding:4px}
+
+/* occasions */
+.occ-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.occ-head h2{margin:0;font-size:15px;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.occs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media (max-width:820px){.occs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){.occs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 6px}
+  .occ{flex:0 0 auto;min-width:132px;scroll-snap-align:start}}
+.occ{border:1.5px solid var(--line);background:var(--surface);border-radius:16px;padding:12px 14px;text-align:left;color:var(--ink);
+  display:flex;flex-direction:column;gap:2px;transition:border-color .15s,background .15s,transform .08s}
+.occ:active{transform:scale(.98)}
+.occ .ic{font-size:22px;line-height:1.2}
+.occ .nm{font-weight:900;font-size:15px}
+.occ .ct{font-size:12px;color:var(--muted)}
+.occ[aria-pressed="true"]{border-color:var(--orange);background:var(--orange-soft)}
+.occ[aria-pressed="true"] .ct{color:var(--orange-ink)}
+.occ-tip{margin:12px 2px 0;font-size:14px;color:var(--muted);min-height:1.4em}
+.occ-tip b{color:var(--ink)}
+
+/* game grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+@media (max-width:360px){.grid{grid-template-columns:1fr}}
+.game{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.game .band{height:96px;position:relative;display:flex;align-items:flex-end;padding:0 18px 12px;gap:10px}
+.game.o .band{background:linear-gradient(120deg,var(--orange) 0%,#FF9B4D 100%)}
+.game.b .band{background:linear-gradient(120deg,var(--blue) 0%,#36BDEE 100%)}
+.game.g .band{background:linear-gradient(120deg,#404040 0%,#5C5C5C 100%)}
+.game.ob .band{background:linear-gradient(120deg,var(--orange) 0%,var(--orange) 50%,var(--blue) 50%,var(--blue) 100%)}
+.band .kind{font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.12em;color:#fff;background:rgba(0,0,0,.18);padding:3px 10px;border-radius:999px}
+.band .shape{position:absolute;right:16px;top:14px;width:64px;height:64px;opacity:.95}
+.band .shape svg{width:100%;height:100%}
+.game .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.game h3{margin:0;font-size:20px;font-weight:900;line-height:1.3}
+.game .desc{margin:0;color:var(--muted);font-size:14px}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{font-size:12px;font-weight:700;background:var(--surface-2);color:var(--ink);padding:3px 9px;border-radius:999px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:2px 8px;border-radius:999px}
+.tags span.on{border-color:var(--orange);color:var(--orange-ink);font-weight:700}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.acts a{flex:1 1 auto;text-align:center;text-decoration:none;border-radius:12px;padding:11px 14px;font-weight:700;font-size:15px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.acts .play{background:var(--orange);color:#2A1300}
+.acts .screen{background:var(--blue-soft);color:var(--blue-ink)}
+.acts .host{background:transparent;border:1.5px dashed var(--orange);color:var(--orange-ink)}
+.how{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-top:2px}
+.how summary{cursor:pointer;font-weight:700;color:var(--ink)}
+.how ol{margin:8px 0 0;padding-left:20px}
+.how li{margin:2px 0}
+.empty{color:var(--muted);text-align:center;padding:30px}
+
+/* footer */
+.foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;font-size:14px}
+.box h4{margin:0 0 6px;font-size:14px}
+.box p{margin:0;color:var(--muted)}
+.box form{display:flex;gap:8px;margin-top:10px}
+.box input{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.box .err{color:#E0294A;font-size:13px;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);
+  padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;z-index:50;box-shadow:var(--shadow);max-width:90vw;text-align:center}
+.ios-tip{background:var(--blue-soft);color:var(--ink);border-radius:14px;padding:12px 14px;font-size:14px}
+.ios-tip b{color:var(--blue-ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="brandline"><span class="dot"></span><b>WorldTop</b> ∞ <i>META</i></div>
+      <h1>遊戲大廳</h1>
+      <p class="lede">先選場合，再挑遊戲。所有遊戲都用手機連線，不用下載、不用註冊。</p>
+    </div>
+    <div class="top-actions">
+      <button class="pill-btn" id="shareBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>複製大廳連結</button>
+      <button class="pill-btn primary" id="installBtn" type="button" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>安裝到手機</button>
+    </div>
+  </header>
+
+  <div class="ios-tip" id="iosTip" hidden>想把遊戲大廳放到 iPhone 主畫面？在 Safari 點下方的 <b>分享</b> 按鈕，再選 <b>加入主畫面</b>。</div>
+
+  <div class="hostbar" id="hostbar" hidden>
+    <span>🎙️ <b>主持人模式</b>：每個遊戲會多出「主持人」按鈕。這台裝置會記住，不要投影這一頁。</span>
+    <span class="sp"></span>
+    <button type="button" id="hostOff">關閉主持人模式</button>
+  </div>
+
+  <section aria-labelledby="occTitle">
+    <div class="occ-head"><h2 id="occTitle">今天是什麼場合？</h2></div>
+    <div class="occs" id="occs" role="group" aria-label="選擇場合"></div>
+    <p class="occ-tip" id="occTip" aria-live="polite"></p>
+  </section>
+
+  <section class="grid" id="grid" aria-live="polite"></section>
+
+  <section class="foot">
+    <div class="box">
+      <h4>怎麼玩？</h4>
+      <p>主持人用自己的手機或電腦開「主持人」畫面，需要投影時另一台電腦開「大螢幕」；其他人在大廳點「進入遊戲」就能加入。大家用自己的行動網路最穩。</p>
+    </div>
+    <div class="box" id="hostBox">
+      <h4>我是主持人</h4>
+      <p>輸入主持人密碼，這台裝置就會顯示各遊戲的主持人入口。</p>
+      <form id="hostForm" autocomplete="off">
+        <input id="hostPw" type="password" placeholder="主持人密碼" aria-label="主持人密碼">
+        <button class="pill-btn primary" type="submit">開啟</button>
+      </form>
+      <div class="err" id="hostErr" hidden>密碼不對，再試一次</div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+'use strict';
+// ---------------------------------------------------------------------
+// 設定區：要新增遊戲或場合，改這裡就好
+// ---------------------------------------------------------------------
+var HOST_KEY = 'adpbk6dr';   // 主持人密碼（也可用網址 ?host=這串 直接開啟）
+
+var OCCASIONS = [
+  { id:'all',      ic:'🎮', name:'全部遊戲',        tip:'所有遊戲一次看。點上面的場合可以只看適合的。' },
+  { id:'dinner',   ic:'🍽️', name:'部門聚餐',        tip:'<b>邊吃邊聊型</b>：一次抽一個人回答一題，跨部門最快熟起來。' },
+  { id:'trip',     ic:'🚌', name:'員工旅遊',        tip:'<b>遊覽車上、晚會時間</b>：大家用自己的手機網路，人多也不怕斷線。' },
+  { id:'party',    ic:'🧧', name:'尾牙・年度活動',  tip:'<b>全場一起玩</b>：建議接投影機開「大螢幕」，主持人用手機操作。' },
+  { id:'training', ic:'📚', name:'教育訓練・暖場',  tip:'<b>課前 10 分鐘暖場</b>：輕鬆答題或破冰，順便認識港口代碼。' }
+];
+
+var GAMES = [
+  {
+    id:'yilan', name:'宜蘭員旅大挑戰', kind:'QUIZ', color:'o', shape:'tri',
+    desc:'員旅專屬題庫：旅遊小統計、行程大考驗、宜蘭冷知識，越快答對分數越高。',
+    meta:['👥 10–50 人','⏱ 約 15 分鐘','📱 主持人＋每人手機'],
+    occ:['trip'],
+    play:'games/quiz/index.html?bank=yilan', host:'games/quiz/host.html?bank=yilan',
+    how:['主持人點「主持人」→ 開始遊戲，畫面出現 6 位數代碼','大家點「進入遊戲」，輸入代碼和暱稱','人到齊後主持人按「開始遊戲」，一題一題公布答案']
+  },
+  {
+    id:'life', name:'生活智慧王', kind:'QUIZ', color:'b', shape:'dia',
+    desc:'5 關 29 題生活、台灣、世界、數學、人體冷知識，搶答計分、即時排行榜。',
+    meta:['👥 5–50 人','⏱ 約 20 分鐘','📱 主持人＋每人手機'],
+    occ:['party','training','trip'],
+    play:'games/quiz/index.html?bank=life', host:'games/quiz/host.html?bank=life',
+    how:['主持人點「主持人」→ 開始遊戲，畫面出現 6 位數代碼','大家點「進入遊戲」，輸入代碼和暱稱','主持人畫面可以直接投影，當作題目大螢幕']
+  },
+  {
+    id:'topics', name:'Cheers! 話題卡', kind:'TALK', color:'g', shape:'cir',
+    desc:'隨機抽一位同事＋抽一張話題卡，聊工作趣事、美食、興趣。主持人抽，大家手機同步看。',
+    meta:['👥 5–30 人','⏱ 邊吃邊聊','📱 主持人一支手機就能玩'],
+    occ:['dinner','training'],
+    play:'games/topics/index.html', host:'games/topics/index.html?host=' + HOST_KEY,
+    how:['主持人點「主持人」：先抽人，再抽題目','其他人點「進入遊戲」就會跟著主持人畫面自動更新','名單可在主持人畫面的「備用功能」臨時新增或跳過']
+  },
+  {
+    id:'bingo', name:'港口代碼賓果', kind:'BINGO', color:'ob', shape:'sq',
+    desc:'每人一張隨機 5×5 賓果卡，主持人抽港口代碼自動圈號，連線即時上排行榜。',
+    meta:['👥 不限人數','⏱ 一局 10–15 分鐘','📽 可接投影'],
+    occ:['party','trip','training'],
+    play:'games/bingo/index.html', screen:'games/bingo/index.html#screen', host:'games/bingo/index.html#host',
+    how:['主持人點「主持人」→ 開始第一局（可在「設定」改題目）','大家點「進入遊戲」輸入名字拿卡','投影電腦開「大螢幕」，主持人按「抽下一個」']
+  },
+  {
+    id:'lotto', name:'樂透開獎', kind:'LOTTO', color:'o', shape:'cir',
+    desc:'每人選 6 個號碼，搖獎機一顆顆開球，中 3 個就有獎，有音效和背景音樂。',
+    meta:['👥 不限人數','⏱ 一局約 10 分鐘','📽 建議接投影'],
+    occ:['party','trip'],
+    play:'games/lotto/index.html', screen:'games/lotto/index.html#screen', host:'games/lotto/index.html#host',
+    how:['主持人點「主持人」→ 開放投注（可在「設定」改號碼範圍、獎項名稱）','大家點「進入遊戲」選 6 個號碼送出','主持人截止投注，再一顆一顆開球']
+  }
+];
+
+// ---------------------------------------------------------------------
+var $ = function(s){ return document.querySelector(s); };
+var store = { get:function(k){try{return localStorage.getItem(k)}catch(e){return null}}, set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}, del:function(k){try{localStorage.removeItem(k)}catch(e){}} };
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}); }
+
+var params = new URLSearchParams(location.search);
+if (params.get('host') === HOST_KEY) {
+  store.set('hub:host','1');
+  params.delete('host');
+  var clean = location.pathname + (params.toString() ? '?' + params : '') + location.hash;
+  try { history.replaceState(null,'',clean); } catch(e){}
+}
+var isHost = store.get('hub:host') === '1';
+var occ = params.get('o') || store.get('hub:occ') || 'all';
+if (!OCCASIONS.some(function(o){return o.id===occ})) occ = 'all';
+
+var SHAPES = {
+  tri:'<svg viewBox="0 0 64 64"><polygon points="32,6 60,56 4,56" fill="#fff"/></svg>',
+  dia:'<svg viewBox="0 0 64 64"><polygon points="32,4 60,32 32,60 4,32" fill="#fff"/></svg>',
+  cir:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#fff"/></svg>',
+  sq:'<svg viewBox="0 0 64 64"><rect x="7" y="7" width="50" height="50" rx="9" fill="#fff"/></svg>'
+};
+
+function countFor(id){ return id==='all' ? GAMES.length : GAMES.filter(function(g){return g.occ.indexOf(id)>=0}).length; }
+
+function renderOccs(){
+  $('#occs').innerHTML = OCCASIONS.map(function(o){
+    return '<button type="button" class="occ" data-occ="'+o.id+'" aria-pressed="'+(o.id===occ)+'">' +
+      '<span class="ic" aria-hidden="true">'+o.ic+'</span><span class="nm">'+esc(o.name)+'</span><span class="ct">'+countFor(o.id)+' 個遊戲</span></button>';
+  }).join('');
+  var cur = OCCASIONS.filter(function(o){return o.id===occ})[0];
+  $('#occTip').innerHTML = cur ? cur.tip : '';
+}
+
+function occName(id){ var o=OCCASIONS.filter(function(x){return x.id===id})[0]; return o?o.name:id; }
+
+function renderGames(){
+  var list = occ==='all' ? GAMES : GAMES.filter(function(g){return g.occ.indexOf(occ)>=0});
+  if (!list.length) { $('#grid').innerHTML = '<div class="empty">這個場合還沒有遊戲</div>'; return; }
+  $('#grid').innerHTML = list.map(function(g){
+    var acts = '<a class="play" href="'+g.play+'">進入遊戲</a>';
+    if (g.screen) acts += '<a class="screen" href="'+g.screen+'">大螢幕</a>';
+    if (isHost) acts += '<a class="host" href="'+g.host+'">主持人</a>';
+    return '<article class="game '+g.color+'" id="g-'+g.id+'">' +
+      '<div class="band"><span class="kind">'+g.kind+'</span><span class="shape" aria-hidden="true">'+SHAPES[g.shape]+'</span></div>' +
+      '<div class="body">' +
+        '<h3>'+esc(g.name)+'</h3>' +
+        '<p class="desc">'+esc(g.desc)+'</p>' +
+        '<div class="meta">'+g.meta.map(function(m){return '<span>'+esc(m)+'</span>'}).join('')+'</div>' +
+        '<div class="tags">'+g.occ.map(function(o){return '<span class="'+(o===occ?'on':'')+'">'+esc(occName(o))+'</span>'}).join('')+'</div>' +
+        '<div class="acts">'+acts+'</div>' +
+        (isHost ? '<details class="how"><summary>主持流程</summary><ol>'+g.how.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol></details>' : '') +
+      '</div></article>';
+  }).join('');
+}
+
+function renderHostUi(){
+  $('#hostbar').hidden = !isHost;
+  $('#hostBox').hidden = isHost;
+}
+
+function render(){ renderOccs(); renderGames(); renderHostUi(); }
+
+$('#occs').addEventListener('click', function(e){
+  var b = e.target.closest('[data-occ]'); if (!b) return;
+  occ = b.getAttribute('data-occ'); store.set('hub:occ', occ); render();
+});
+
+$('#hostForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  if ($('#hostPw').value.trim() === HOST_KEY) {
+    store.set('hub:host','1'); isHost = true; $('#hostPw').value=''; $('#hostErr').hidden = true; render(); toast('主持人模式已開啟');
+    window.scrollTo({top:0,behavior:'smooth'});
+  } else { $('#hostErr').hidden = false; }
+});
+$('#hostOff').addEventListener('click', function(){ store.del('hub:host'); isHost=false; render(); toast('已關閉主持人模式'); });
+
+var tT;
+function toast(msg){ var t=$('#toast'); t.textContent=msg; t.hidden=false; clearTimeout(tT); tT=setTimeout(function(){t.hidden=true},2400); }
+
+$('#shareBtn').addEventListener('click', function(){
+  var url = location.origin + location.pathname.replace(/index\.html$/,'');
+  if (navigator.share) { navigator.share({ title:'WorldTop ∞ META 遊戲大廳', url:url }).catch(function(){}); return; }
+  try { navigator.clipboard.writeText(url).then(function(){ toast('已複製大廳連結，可以貼給同事了'); }, function(){ toast(url); }); }
+  catch(e){ toast(url); }
+});
+
+// ---- PWA 安裝 ----
+var deferred = null;
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; $('#installBtn').hidden = false; });
+$('#installBtn').addEventListener('click', function(){
+  if (!deferred) return; deferred.prompt();
+  deferred.userChoice.finally(function(){ deferred = null; $('#installBtn').hidden = true; });
+});
+window.addEventListener('appinstalled', function(){ $('#installBtn').hidden = true; toast('已安裝到主畫面'); });
+var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+if (isIOS && !standalone && !store.get('hub:iosTipSeen')) { $('#iosTip').hidden = false; store.set('hub:iosTipSeen','1'); }
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+}
+
+render();
+})();
+</script>
+</body>
+</html>
