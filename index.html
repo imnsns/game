@@ -61,23 +61,6 @@ h1{margin:4px 0 2px;font-size:clamp(30px,6vw,42px);font-weight:900;letter-spacin
 .hostbar .sp{flex:1}
 .hostbar button{border:0;background:transparent;color:var(--orange-ink);font-weight:700;text-decoration:underline;padding:4px}
 
-/* occasions */
-.occ-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
-.occ-head h2{margin:0;font-size:15px;letter-spacing:.06em;color:var(--muted);font-weight:700}
-.occs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-@media (max-width:820px){.occs{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:520px){.occs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 6px}
-  .occ{flex:0 0 auto;min-width:132px;scroll-snap-align:start}}
-.occ{border:1.5px solid var(--line);background:var(--surface);border-radius:16px;padding:12px 14px;text-align:left;color:var(--ink);
-  display:flex;flex-direction:column;gap:2px;transition:border-color .15s,background .15s,transform .08s}
-.occ:active{transform:scale(.98)}
-.occ .ic{font-size:22px;line-height:1.2}
-.occ .nm{font-weight:900;font-size:15px}
-.occ .ct{font-size:12px;color:var(--muted)}
-.occ[aria-pressed="true"]{border-color:var(--orange);background:var(--orange-soft)}
-.occ[aria-pressed="true"] .ct{color:var(--orange-ink)}
-.occ-tip{margin:12px 2px 0;font-size:14px;color:var(--muted);min-height:1.4em}
-.occ-tip b{color:var(--ink)}
 
 /* game grid */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
@@ -130,7 +113,7 @@ h1{margin:4px 0 2px;font-size:clamp(30px,6vw,42px);font-weight:900;letter-spacin
     <div>
       <div class="brandline"><span class="dot"></span><b>WorldTop</b> ∞ <i>META</i></div>
       <h1>遊戲大廳</h1>
-      <p class="lede">先選場合，再挑遊戲。所有遊戲都用手機連線，不用下載、不用註冊。</p>
+      <p class="lede">點遊戲就能玩。所有遊戲都用手機連線，不用下載、不用註冊。</p>
     </div>
     <div class="top-actions">
       <button class="pill-btn" id="shareBtn" type="button">
@@ -147,12 +130,6 @@ h1{margin:4px 0 2px;font-size:clamp(30px,6vw,42px);font-weight:900;letter-spacin
     <span class="sp"></span>
     <button type="button" id="hostOff">關閉主持人模式</button>
   </div>
-
-  <section aria-labelledby="occTitle">
-    <div class="occ-head"><h2 id="occTitle">今天是什麼場合？</h2></div>
-    <div class="occs" id="occs" role="group" aria-label="選擇場合"></div>
-    <p class="occ-tip" id="occTip" aria-live="polite"></p>
-  </section>
 
   <section class="grid" id="grid" aria-live="polite"></section>
 
@@ -178,24 +155,15 @@ h1{margin:4px 0 2px;font-size:clamp(30px,6vw,42px);font-weight:900;letter-spacin
 (function(){
 'use strict';
 // ---------------------------------------------------------------------
-// 設定區：要新增遊戲或場合，改這裡就好
+// 設定區：要新增遊戲，改這裡就好
 // ---------------------------------------------------------------------
 var HOST_KEY = 'adpbk6dr';   // 主持人密碼（也可用網址 ?host=這串 直接開啟）
-
-var OCCASIONS = [
-  { id:'all',      ic:'🎮', name:'全部遊戲',        tip:'所有遊戲一次看。點上面的場合可以只看適合的。' },
-  { id:'dinner',   ic:'🍽️', name:'部門聚餐',        tip:'<b>邊吃邊聊型</b>：一次抽一個人回答一題，跨部門最快熟起來。' },
-  { id:'trip',     ic:'🚌', name:'員工旅遊',        tip:'<b>遊覽車上、晚會時間</b>：大家用自己的手機網路，人多也不怕斷線。' },
-  { id:'party',    ic:'🧧', name:'尾牙・年度活動',  tip:'<b>全場一起玩</b>：建議接投影機開「大螢幕」，主持人用手機操作。' },
-  { id:'training', ic:'📚', name:'教育訓練・暖場',  tip:'<b>課前 10 分鐘暖場</b>：輕鬆答題或破冰，順便認識港口代碼。' }
-];
 
 var GAMES = [
   {
     id:'yilan', name:'宜蘭員旅大挑戰', kind:'QUIZ', color:'o', shape:'tri',
     desc:'員旅專屬題庫：旅遊小統計、行程大考驗、宜蘭冷知識，越快答對分數越高。',
     meta:['👥 10–50 人','⏱ 約 15 分鐘','📱 主持人＋每人手機'],
-    occ:['trip'],
     play:'games/quiz/index.html?bank=yilan', host:'games/quiz/host.html?bank=yilan',
     how:['主持人點「主持人」→ 開始遊戲，畫面出現 6 位數代碼','大家點「進入遊戲」，輸入代碼和暱稱','人到齊後主持人按「開始遊戲」，一題一題公布答案']
   },
@@ -203,7 +171,6 @@ var GAMES = [
     id:'life', name:'生活智慧王', kind:'QUIZ', color:'b', shape:'dia',
     desc:'5 關 29 題生活、台灣、世界、數學、人體冷知識，搶答計分、即時排行榜。',
     meta:['👥 5–50 人','⏱ 約 20 分鐘','📱 主持人＋每人手機'],
-    occ:['party','training','trip'],
     play:'games/quiz/index.html?bank=life', host:'games/quiz/host.html?bank=life',
     how:['主持人點「主持人」→ 開始遊戲，畫面出現 6 位數代碼','大家點「進入遊戲」，輸入代碼和暱稱','主持人畫面可以直接投影，當作題目大螢幕']
   },
@@ -211,7 +178,6 @@ var GAMES = [
     id:'topics', name:'Cheers! 話題卡', kind:'TALK', color:'g', shape:'cir',
     desc:'隨機抽一位同事＋抽一張話題卡，聊工作趣事、美食、興趣。主持人抽，大家手機同步看。',
     meta:['👥 5–30 人','⏱ 邊吃邊聊','📱 主持人一支手機就能玩'],
-    occ:['dinner','training'],
     play:'games/topics/index.html', host:'games/topics/index.html?host=' + HOST_KEY,
     how:['主持人點「主持人」：先抽人，再抽題目','其他人點「進入遊戲」就會跟著主持人畫面自動更新','名單可在主持人畫面的「備用功能」臨時新增或跳過']
   },
@@ -219,7 +185,6 @@ var GAMES = [
     id:'bingo', name:'港口代碼賓果', kind:'BINGO', color:'ob', shape:'sq',
     desc:'每人一張隨機 5×5 賓果卡，主持人抽港口代碼自動圈號，連線即時上排行榜。',
     meta:['👥 不限人數','⏱ 一局 10–15 分鐘','📽 可接投影'],
-    occ:['party','trip','training'],
     play:'games/bingo/index.html', screen:'games/bingo/index.html#screen', host:'games/bingo/index.html#host',
     how:['主持人點「主持人」→ 開始第一局（可在「設定」改題目）','大家點「進入遊戲」輸入名字拿卡','投影電腦開「大螢幕」，主持人按「抽下一個」']
   },
@@ -227,7 +192,6 @@ var GAMES = [
     id:'lotto', name:'樂透開獎', kind:'LOTTO', color:'o', shape:'cir',
     desc:'每人選 6 個號碼，搖獎機一顆顆開球，中 3 個就有獎，有音效和背景音樂。',
     meta:['👥 不限人數','⏱ 一局約 10 分鐘','📽 建議接投影'],
-    occ:['party','trip'],
     play:'games/lotto/index.html', screen:'games/lotto/index.html#screen', host:'games/lotto/index.html#host',
     how:['主持人點「主持人」→ 開放投注（可在「設定」改號碼範圍、獎項名稱）','大家點「進入遊戲」選 6 個號碼送出','主持人截止投注，再一顆一顆開球']
   }
@@ -246,8 +210,6 @@ if (params.get('host') === HOST_KEY) {
   try { history.replaceState(null,'',clean); } catch(e){}
 }
 var isHost = store.get('hub:host') === '1';
-var occ = params.get('o') || store.get('hub:occ') || 'all';
-if (!OCCASIONS.some(function(o){return o.id===occ})) occ = 'all';
 
 var SHAPES = {
   tri:'<svg viewBox="0 0 64 64"><polygon points="32,6 60,56 4,56" fill="#fff"/></svg>',
@@ -256,22 +218,8 @@ var SHAPES = {
   sq:'<svg viewBox="0 0 64 64"><rect x="7" y="7" width="50" height="50" rx="9" fill="#fff"/></svg>'
 };
 
-function countFor(id){ return id==='all' ? GAMES.length : GAMES.filter(function(g){return g.occ.indexOf(id)>=0}).length; }
-
-function renderOccs(){
-  $('#occs').innerHTML = OCCASIONS.map(function(o){
-    return '<button type="button" class="occ" data-occ="'+o.id+'" aria-pressed="'+(o.id===occ)+'">' +
-      '<span class="ic" aria-hidden="true">'+o.ic+'</span><span class="nm">'+esc(o.name)+'</span><span class="ct">'+countFor(o.id)+' 個遊戲</span></button>';
-  }).join('');
-  var cur = OCCASIONS.filter(function(o){return o.id===occ})[0];
-  $('#occTip').innerHTML = cur ? cur.tip : '';
-}
-
-function occName(id){ var o=OCCASIONS.filter(function(x){return x.id===id})[0]; return o?o.name:id; }
-
 function renderGames(){
-  var list = occ==='all' ? GAMES : GAMES.filter(function(g){return g.occ.indexOf(occ)>=0});
-  if (!list.length) { $('#grid').innerHTML = '<div class="empty">這個場合還沒有遊戲</div>'; return; }
+  var list = GAMES;
   $('#grid').innerHTML = list.map(function(g){
     var acts = '<a class="play" href="'+g.play+'">進入遊戲</a>';
     if (g.screen) acts += '<a class="screen" href="'+g.screen+'">大螢幕</a>';
@@ -293,12 +241,7 @@ function renderHostUi(){
   $('#hostBox').hidden = isHost;
 }
 
-function render(){ renderOccs(); renderGames(); renderHostUi(); }
-
-$('#occs').addEventListener('click', function(e){
-  var b = e.target.closest('[data-occ]'); if (!b) return;
-  occ = b.getAttribute('data-occ'); store.set('hub:occ', occ); render();
-});
+function render(){ renderGames(); renderHostUi(); }
 
 $('#hostForm').addEventListener('submit', function(e){
   e.preventDefault();
