@@ -1,5 +1,5 @@
 // 遊戲大廳的離線快取。改了任何檔案後，把 VERSION 數字加 1，大家的手機就會抓新版。
-var VERSION = 'wto-games-v1';
+var VERSION = 'wto-games-v2';
 var SHELL = [
   './',
   './index.html',
