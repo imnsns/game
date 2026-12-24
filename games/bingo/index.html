@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#FF801E">
 <title>賓果 BINGO</title>
 <meta name="description" content="手機連線賓果：主持人抽題，大家手機即時同步">
-<link rel="manifest" href="../../manifest.webmanifest">
-<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
 <style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}img{max-width:100%}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;700;900&display=swap">
 <style>
@@ -117,42 +117,60 @@ body.screen .words span{font-size:clamp(14px,1.4vw,20px)}
     <div class="brand" id="brand" style="color:var(--orange-ink)">賓果 BINGO</div>
     <div class="sub" id="subt"></div>
   </header>
-  <div id="msg" class="note">連線中…</div>
+  <div id="msg" class="note" hidden>連線中…</div>
   <div id="host" class="host" hidden></div>
   <div id="settings"></div>
   <div id="app"></div>
+  <div class="sub" id="ver" style="text-align:center;font-size:11px;opacity:.7">版本 12/24-MQTT</div>
 </div>
 
 <script>
-const TOPIC="partygame-bingo-q8k3v7m2";
-/* ---------- ntfy 即時連線（免登入） ---------- */
-const NTFY="https://ntfy.sh";
-const TP=TOPIC+"-p";
-let isHost=location.hash==="#host",demo=false,es=null;
+const TOPIC="game",TP="player";
+/* ---------- 即時連線：公開 MQTT 伺服器（免登入）----------
+   12/23 起 ntfy.sh 擋掉了台灣網路的「送出」（回 403 blocked），改用 MQTT。
+   同時連兩家公開伺服器（EMQX、HiveMQ），送出時兩邊都送、收到時自動去重，其中一家掛了另一家照常運作。
+   遊戲狀態和每位玩家的賓果卡都用「保留訊息」(retain) 存在伺服器上，後來才打開頁面的人一連上就會收到最新狀態。
+   12/24：主持人按鈕送出時會顯示「送出中…」，送不出去會在 15 秒內明確提示（之前會安靜重試近 40 秒，看起來像沒反應）。 */
+const MQ_BASE="wto-partybingo/q8k3v7m2";
+const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+const MQTT_URL="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.esm.js";
+let isHost=location.hash==="#host",demo=false,mqClients=[];
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const uid=(()=>{let id=store.get("party:id");if(!id){id="p"+Math.random().toString(36).slice(2,12);store.set("party:id",id)}return id})();
+const mqTopic=(topic,obj)=>topic===TOPIC?MQ_BASE+"/game":MQ_BASE+"/p/"+obj.id;
+const anyConnected=()=>mqClients.some(c=>c.connected);
+function pubOne(c,t,body){return new Promise(res=>{if(!c.connected)return res(false);const to=setTimeout(()=>res(false),5000);
+  try{c.publish(t,body,{qos:1,retain:true},err=>{clearTimeout(to);res(!err)})}catch(e){clearTimeout(to);res(false)}})}
 async function pub(topic,obj){
   if(demo)return true;
-  for(let i=0;i<4;i++){
-    try{const r=await fetch(NTFY+"/"+topic,{method:"POST",body:JSON.stringify(obj)});if(r.ok)return true;if(r.status!==429)return false}catch(e){}
-    await new Promise(r=>setTimeout(r,3000*(i+1)));
+  const t=mqTopic(topic,obj),body=JSON.stringify(obj);
+  for(let i=0;i<3;i++){
+    if(!anyConnected()){await new Promise(r=>setTimeout(r,2000));continue}
+    const ok=(await Promise.all(mqClients.map(c=>pubOne(c,t,body)))).some(Boolean);
+    if(ok)return true;
+    await new Promise(r=>setTimeout(r,1500));
   }
   return false;
 }
 function connect(onGame,onPlayer){
   let opened=false;
-  const t=setTimeout(()=>{if(!opened)offerDemo()},5000);
-  es=new EventSource(`${NTFY}/${TOPIC},${TP}/sse?since=12h`);
-  es.onopen=()=>{opened=true;clearTimeout(t);if(!demo)showMsg("")};
-  es.onerror=()=>{if(opened&&!demo)showMsg("連線中斷，正在自動重新連線…",true)};
-  es.onmessage=e=>{
-    let m,d;try{m=JSON.parse(e.data)}catch(x){return}
-    if(m.event==="open"){opened=true;clearTimeout(t);if(!demo)showMsg("");return}
-    if(m.event!=="message"||!m.message)return;
-    try{d=JSON.parse(m.message)}catch(x){return}
-    if(!d||typeof d!=="object"||typeof d.round!=="string"||typeof d.t!=="number")return;
-    if(m.topic===TOPIC)onGame(d);else if(m.topic===TP&&typeof d.id==="string")onPlayer(d);
-  };
+  const t=setTimeout(()=>{if(!opened)offerDemo()},9000);
+  setTimeout(()=>{if(!opened&&!demo)showMsg("連線中…")},1500);
+  const upd=()=>{if(demo)return;const any=anyConnected();
+    if(any){if(!opened){opened=true;clearTimeout(t)}if(!busy)showMsg("")}else if(opened)showMsg("連線中斷，正在自動重新連線…",true)};
+  import(MQTT_URL).then(m=>{const mqtt=m.default||m;
+    for(const url of BROKERS){
+      const c=mqtt.connect(url,{clientId:"wtobingo_"+uid+"_"+Math.random().toString(36).slice(2,6),clean:true,reconnectPeriod:2500,connectTimeout:8000,keepalive:30});
+      mqClients.push(c);
+      c.on("connect",()=>{c.subscribe([MQ_BASE+"/game",MQ_BASE+"/p/+"],{qos:1});upd()});
+      c.on("close",upd);c.on("offline",upd);c.on("error",()=>{});
+      c.on("message",(topic,payload)=>{
+        let d;try{d=JSON.parse(new TextDecoder().decode(payload))}catch(x){return}
+        if(!d||typeof d!=="object"||typeof d.round!=="string"||typeof d.t!=="number")return;
+        if(topic===MQ_BASE+"/game")onGame(d);else if(typeof d.id==="string")onPlayer(d);
+      });
+    }
+  }).catch(()=>{});
 }
 /* 預覽視窗等沙盒環境會擋表單送出：改由程式觸發，所有環境都能用 */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('button[type="submit"]');
@@ -161,8 +179,8 @@ document.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.isComposing)return
   if(t&&t.tagName==="INPUT"&&t.form){e.preventDefault();t.form.dispatchEvent(new Event("submit",{cancelable:true}))}});
 function offerDemo(){
   const m=document.querySelector("#msg");m.hidden=false;m.classList.add("warn");
-  m.innerHTML=`連不上遊戲伺服器（網路被擋或沒有網路），畫面會自動重試。<br><button class="btn-main" id="demoBtn" style="margin-top:8px">單機試玩（只在這台裝置，不同步）</button>`;
-  m.querySelector("#demoBtn").addEventListener("click",()=>{demo=true;isHost=true;try{es&&es.close()}catch(e){}
+  m.innerHTML=`連不上遊戲伺服器（網路被擋或沒有網路），畫面會自動重試。公司 Wi-Fi 若擋住，可改用手機行動網路試試。<br><button class="btn-main" id="demoBtn" style="margin-top:8px">單機試玩（只在這台裝置，不同步）</button>`;
+  m.querySelector("#demoBtn").addEventListener("click",()=>{demo=true;isHost=true;try{mqClients.forEach(c=>c.end(true))}catch(e){}
     showMsg("單機試玩中：主持人按鈕和你的卡在同一個畫面，不會同步到其他手機。");render();});
 }
 function showMsg(t,warn){const m=document.querySelector("#msg");m.hidden=!t;m.textContent=t||"";m.classList.toggle("warn",!!warn)}
@@ -279,14 +297,14 @@ function renderBoard(drawn){
 
 function renderHost(){
   const h=$("#host");h.hidden=!isHost;if(!isHost)return;
-  const drawn=game?.drawn||[];
-  if(!game){h.innerHTML=`<span class="lbl">主持人</span><button class="btn-main" id="hStart">開始第一局</button>`;}
+  const drawn=game?.drawn||[],dis=busy?"disabled":"",lbl=busy?"主持人・送出中…":"主持人";
+  if(!game){h.innerHTML=`<span class="lbl">${lbl}</span><button class="btn-main" id="hStart" ${dis}>${busy?"送出中…":"開始第一局"}</button>`;}
   else if(confirmReset){h.innerHTML=`<span class="lbl">確定重開？已抽 ${drawn.length} 個會清空，大家拿新卡</span>
-    <button class="btn-main" id="hReset2">確定新的一局</button><button class="btn-ghost" id="hCancel">取消</button>`;}
-  else{h.innerHTML=`<span class="lbl">主持人</span>
+    <button class="btn-main" id="hReset2" ${dis}>確定新的一局</button><button class="btn-ghost" id="hCancel" ${dis}>取消</button>`;}
+  else{h.innerHTML=`<span class="lbl">${lbl}</span>
     <button class="btn-main" id="hDraw" ${drawn.length>=POOL.length||busy?"disabled":""}>抽下一個</button>
     <button class="btn-ghost" id="hUndo" ${!drawn.length||busy?"disabled":""}>收回上一個</button>
-    <button class="btn-ghost" id="hReset" ${busy?"disabled":""}>新的一局</button>`;}
+    <button class="btn-ghost" id="hReset" ${dis}>新的一局</button>`;}
   if(!confirmReset)h.insertAdjacentHTML("beforeend",`<button class="btn-ghost" id="hCfg">設定</button>`);
   h.querySelector("#hCfg")?.addEventListener("click",()=>{$("#settings").innerHTML?closeCfg():openCfg()});
   h.querySelector("#hStart")?.addEventListener("click",()=>newRound());
@@ -300,10 +318,13 @@ function renderHost(){
 /* ---------- actions ---------- */
 async function writeGame(next){
   if(busy)return;busy=true;renderHost();
-  next={...next,t:Date.now()};
+  if(!demo&&!anyConnected())showMsg("還沒連上遊戲伺服器，連上就會送出…",true);
+  next={...next,t:Math.max(Date.now(),(game?.t||0)+1)};
   const ok=await pub(TOPIC,next);
-  if(ok)onGame(next);else showMsg("沒送出去，網路不穩，請再按一次。",true);
-  busy=false;renderHost();
+  busy=false;
+  if(ok){if(!demo)showMsg("");onGame(next)}
+  else showMsg("沒送出去：連不上遊戲伺服器。請確認網路（公司 Wi-Fi 若擋住，可改用手機行動網路）再按一次。",true);
+  renderHost();
 }
 function newRound(){closeCfg();writeGame({round:"r"+Date.now(),drawn:[],title:cfg.title,sub:cfg.sub,pool:cfg.pool})}
 function draw(){const d=game.drawn||[];const left=POOL.filter(w=>!d.includes(w));if(!left.length)return;
@@ -330,7 +351,7 @@ function resolveMe(){
   try{const s=JSON.parse(store.get("partybingo:card:"+game.round)||"null");if(s&&s.round===game.round)me=s}catch(e){}
 }
 let rq=0;function schedule(){if(!rq)rq=requestAnimationFrame(()=>{rq=0;render()})}
-function onGame(d){if(!Array.isArray(d.drawn))return;if(game&&d.t<game.t)return;game=d;
+function onGame(d){if(!Array.isArray(d.drawn))return;if(game&&(d.t<game.t||(d.t===game.t&&d.round===game.round&&d.drawn.length===game.drawn.length)))return;game=d;
   POOL=Array.isArray(d.pool)&&d.pool.length>=24?d.pool.map(String):DEFAULT_POOL;resolveMe();schedule()}
 function onPlayer(d){if(!Array.isArray(d.card))return;const o=pmap[d.id];if(o&&o.t>d.t)return;pmap[d.id]=d;resolveMe();schedule()}
 
