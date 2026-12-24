@@ -134,7 +134,7 @@ body.screen .words span{font-size:clamp(14px,1.4vw,20px)}
   <div id="host" class="host" hidden></div>
   <div id="settings"></div>
   <div id="app"></div>
-  <div class="sub" id="ver" style="text-align:center;font-size:11px;opacity:.7">版本 12/24c-MQTT</div>
+  <div class="sub" id="ver" style="text-align:center;font-size:11px;opacity:.7">版本 12/24d-MQTT</div>
 </div>
 
 <script>
@@ -198,7 +198,7 @@ function offerDemo(){
     showMsg("單機試玩中：主持人按鈕和你的卡在同一個畫面，不會同步到其他手機。");render();});
 }
 function showMsg(t,warn){const m=document.querySelector("#msg");m.hidden=!t;m.textContent=t||"";m.classList.toggle("warn",!!warn)}
-const DEFAULT_POOL=["USLAX 洛杉磯", "USORD 芝加哥", "CNNBO 寧波", "CNYTN 鹽田", "THBKK 曼谷", "DEHAM 漢堡", "CNSHA 上海", "USNYC 紐約", "USLGB 長灘", "USCMH 哥倫布", "CNPVG 上海浦東", "CNNGB 寧波機場", "VNSGN 胡志明市", "HKHKG 香港", "BDDAC 達卡", "SGSIN 新加坡", "DESTR 斯圖加特", "CNSHK 蛇口", "CNCAN 廣州", "USCHS 查爾斯頓", "MKSKP 史高比耶", "VNHPH 海防", "USMIA 邁阿密", "CNCTU 成都", "TTPOS 西班牙港", "USDAL 達拉斯", "CNTAO 青島", "ESVLC 瓦倫西亞", "KZALA 阿拉木圖", "IDCGK 雅加達", "USSEA 西雅圖", "RUSVO 莫斯科", "DEFRA 法蘭克福", "ITMXP 米蘭", "AUSYD 雪梨", "KHKTI 金邊", "PTLIS 里斯本", "CNNKG 南京", "CNSZX 深圳", "KRICN 仁川", "KRPUS 釜山", "JPNRT 東京成田", "INBOM 孟買", "CATOR 多倫多", "AEDXB 杜拜"];
+const DEFAULT_POOL=["CN 中國", "US 美國", "JP 日本", "HK 香港", "KR 韓國", "SG 新加坡", "VN 越南", "MY 馬來西亞", "DE 德國", "AU 澳洲", "NL 荷蘭", "TH 泰國", "PH 菲律賓", "ID 印尼", "MX 墨西哥", "IN 印度", "SA 沙烏地阿拉伯", "CA 加拿大", "GB 英國", "KW 科威特", "QA 卡達", "AE 阿聯", "FR 法國", "IT 義大利", "CH 瑞士", "BR 巴西", "IE 愛爾蘭", "BE 比利時", "IL 以色列", "PL 波蘭", "ES 西班牙", "CZ 捷克", "TR 土耳其", "RU 俄羅斯", "NZ 紐西蘭", "CL 智利", "ZA 南非", "SE 瑞典", "AT 奧地利", "HU 匈牙利", "BD 孟加拉", "KH 柬埔寨", "PK 巴基斯坦", "OM 阿曼", "DK 丹麥"];
 let POOL=DEFAULT_POOL;
 const CFG_KEY="partybingo:cfg";
 let cfg=null;
