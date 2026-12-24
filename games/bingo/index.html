@@ -134,18 +134,19 @@ body.screen .words span{font-size:clamp(14px,1.4vw,20px)}
   <div id="host" class="host" hidden></div>
   <div id="settings"></div>
   <div id="app"></div>
-  <div class="sub" id="ver" style="text-align:center;font-size:11px;opacity:.7">版本 12/24b-MQTT</div>
+  <div class="sub" id="ver" style="text-align:center;font-size:11px;opacity:.7">版本 12/24c-MQTT</div>
 </div>
 
 <script>
 const TOPIC="game",TP="player";
 /* ---------- 即時連線：公開 MQTT 伺服器（免登入）----------
    12/23 起 ntfy.sh 擋掉了台灣網路的「送出」（回 403 blocked），改用 MQTT。
-   同時連兩家公開伺服器（EMQX、HiveMQ），送出時兩邊都送、收到時自動去重，其中一家掛了另一家照常運作。
+   同時連三家公開伺服器（EMQX、HiveMQ、Eclipse），送出時每家都送、收到時自動去重，其中一兩家掛了其他照常運作。
+   Eclipse 走一般網頁的 443 埠，公司或場地 Wi-Fi 擋掉另外兩家的特殊連線埠時也比較連得上（跟樂透 v18 相同）。
    遊戲狀態和每位玩家的賓果卡都用「保留訊息」(retain) 存在伺服器上，後來才打開頁面的人一連上就會收到最新狀態。
    12/24：主持人按鈕送出時會顯示「送出中…」，送不出去會在 15 秒內明確提示（之前會安靜重試近 40 秒，看起來像沒反應）。 */
 const MQ_BASE="wto-partybingo/q8k3v7m2";
-const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://mqtt.eclipseprojects.io:443/mqtt"];
 const MQTT_URL="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.esm.js";
 let isHost=location.hash==="#host",demo=false,mqClients=[];
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
