@@ -282,10 +282,29 @@ function buildSeats(){
   seatsEl.appendChild(m);
 }
 function saveLocal(){try{localStorage.setItem("dinner-draw-v5",JSON.stringify(st))}catch(e){}}
-// ---- 即時同步（ntfy.sh，免帳號）----
+// ---- 即時同步（公開 MQTT 伺服器，免帳號）----
+// 12/24 改版：原本用 ntfy.sh，但 12/23 起 ntfy.sh 擋掉台灣網路的「送出」，同事畫面會跟不上。
+// 現在同時連 EMQX、HiveMQ 兩家公開伺服器，主持人的進度用保留訊息 (retain) 存著，同事一打開就對齊。
 const TOPIC = "cheers-wto-jsvh10uok3fphxi2";          // 頻道名稱：主持人和同事必須相同
 const HOST_KEY = "adpbk6dr";       // 主持人網址加上 ?host=這串 才會出現按鈕
-const NTFY = "https://ntfy.sh/" + TOPIC;
+const MQ_TOPIC = "wto-games/" + TOPIC;
+const BROKERS = ["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+const MQTT_URL = "https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.esm.js";
+let mqClients=[], onRemote=null, onLinkChange=()=>{};
+const anyConnected=()=>mqClients.some(c=>c.connected);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+import(MQTT_URL).then(m=>{
+  const mqtt=m.default||m;
+  for(const url of BROKERS){
+    const c=mqtt.connect(url,{clientId:"wtocheers_"+Math.random().toString(36).slice(2,12),clean:true,reconnectPeriod:2500,connectTimeout:8000,keepalive:30});
+    mqClients.push(c);
+    c.on("connect",()=>{ if(mode==="follow") c.subscribe(MQ_TOPIC,{qos:1}); onLinkChange(); });
+    c.on("close",()=>onLinkChange()); c.on("offline",()=>onLinkChange()); c.on("error",()=>{});
+    c.on("message",(t,p)=>{ if(onRemote){ try{ onRemote(new TextDecoder().decode(p)); }catch(e){} } });
+  }
+}).catch(()=>{ modeText.textContent="連不上同步伺服器（網路被擋或沒有網路）"; modeEl.classList.remove("live"); });
+function pubOne(c,body){return new Promise(res=>{if(!c.connected)return res(false);const to=setTimeout(()=>res(false),5000);
+  try{c.publish(MQ_TOPIC,body,{qos:1,retain:true},err=>{clearTimeout(to);res(!err)})}catch(e){clearTimeout(to);res(false)}})}
 let sending=false, pending=false;
 async function pushShared(){
   if(sending){ pending=true; return; }
@@ -295,9 +314,10 @@ async function pushShared(){
       pending=false;
       const body=JSON.stringify({v:1,t:Date.now(),n:st.n,q:st.q,waitQ:st.waitQ,order:st.order});
       let ok=false;
-      for(let i=0;i<3 && !ok;i++){
-        try{ const r=await fetch(NTFY,{method:"POST",body}); ok=r.ok; }catch(e){}
-        if(!ok) await new Promise(r=>setTimeout(r,800*(i+1)));
+      for(let i=0;i<4 && !ok;i++){
+        if(!anyConnected()){ await wait(1500); continue; }
+        ok=(await Promise.all(mqClients.map(c=>pubOne(c,body)))).some(Boolean);
+        if(!ok) await wait(800*(i+1));
       }
       setLink(ok);
     }while(pending);
@@ -423,16 +443,24 @@ if(isHostLink){
   loadLocal();
   setMode("host","你是主持人：連線中⋯",false);
   draw(); pushShared();   // 一打開就把目前進度送出，讓同事對齊
+  let wasUp=false;
+  onLinkChange=()=>{
+    const up=anyConnected();
+    if(up && !wasUp) pushShared();   // 連上（或斷線後重新連上）時再送一次目前進度
+    if(!up && wasUp){ modeText.textContent="連線中斷，正在自動重新連線⋯"; modeEl.classList.remove("live"); }
+    wasUp=up;
+  };
 }else{
   setMode("follow","連線中⋯",false);
   draw(); $("hint").textContent="";
   $("who").textContent="等待主持人⋯"; $("who").classList.add("placeholder");
   let lastT=0;
-  const es=new EventSource(NTFY+"/sse?since=12h");
-  es.onopen=()=>{ modeText.textContent="已連線・跟著主持人畫面自動更新"; modeEl.classList.add("live"); };
-  es.onerror=()=>{ modeText.textContent="重新連線中⋯"; modeEl.classList.remove("live"); };
-  es.onmessage=e=>{
-    let d; try{ d=JSON.parse(JSON.parse(e.data).message); }catch(err){ return; }
+  onLinkChange=()=>{
+    if(anyConnected()){ modeText.textContent="已連線・跟著主持人畫面自動更新"; modeEl.classList.add("live"); }
+    else { modeText.textContent="重新連線中⋯"; modeEl.classList.remove("live"); }
+  };
+  onRemote=str=>{
+    let d; try{ d=JSON.parse(str); }catch(err){ return; }
     if(!valid(d) || d.v!==1 || !(d.t>lastT)) return;
     if(!d.order.every(x=>typeof x==="string") || d.order.length>60 || d.n>d.order.length) return;
     lastT=d.t;
