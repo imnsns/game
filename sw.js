@@ -1,5 +1,5 @@
 // 遊戲大廳的離線快取。改了任何檔案後，把 VERSION 數字加 1，大家的手機就會抓新版。
-var VERSION = 'wto-games-v3';
+var VERSION = 'wto-games-v4';
 var SHELL = [
   './',
   './index.html',
@@ -38,8 +38,18 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
 
-  // 即時連線（ntfy.sh）一律直接走網路，不經過快取
+  // 即時連線一律直接走網路，不經過快取
   if (url.hostname === 'ntfy.sh') return;
+
+  // MQTT 連線程式庫（cdn.jsdelivr.net）：先用快取，沒有再上網抓，斷線時遊戲頁也載得起來
+  if (url.hostname === 'cdn.jsdelivr.net') {
+    e.respondWith(caches.open(VERSION + '-lib').then(function (c) {
+      return c.match(req).then(function (hit) {
+        return hit || fetch(req).then(function (res) { if (res.ok) c.put(req, res.clone()); return res; });
+      });
+    }));
+    return;
+  }
 
   // Google 字型：先用快取，沒有再上網抓
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
