@@ -7,10 +7,10 @@
 <meta name="theme-color" content="#FF801E">
 <title>樂透開獎</title>
 <meta name="description" content="手機連線樂透：選號投注，主持人開球，大家手機即時對獎">
-<link rel="manifest" href="../../manifest.webmanifest">
-<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
 <style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}img{max-width:100%}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;700;900&display=swap">
 <style>
@@ -36,7 +36,7 @@ body{font-family:var(--body);font-size:15px;line-height:1.5}
 .wrap{max-width:560px;margin:0 auto;padding-block:16px 72px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   display:flex;flex-direction:column;gap:16px}
-body.screen .wrap{max-width:1280px}
+body.screen .wrap{max-width:1280px;gap:10px;padding-block:10px 12px}
 header.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{font-family:var(--display);font-size:22px;line-height:1}
 .brand b{color:var(--orange-ink);font-weight:400}.brand i{color:var(--blue-ink);font-style:normal}
@@ -56,13 +56,18 @@ button:disabled{opacity:.45;cursor:default}
 .phase{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 .phase b{color:var(--ink)}
 .drumbox{position:relative;width:100%;max-width:360px;aspect-ratio:1;margin:0 auto}
-body.screen .drumbox{max-width:520px}
+/* 大螢幕：依畫面高度縮放，4:3 與 16:9 都一頁放滿不用捲動 */
+body.screen .drumbox{max-width:min(520px,calc(100vh - var(--chrome,300px)))}
 #drum{width:100%;height:100%;display:block}
 .row{display:flex;justify-content:center;align-items:center;gap:5px;flex-wrap:wrap}
 .row .plus{font-family:var(--display);color:var(--muted);font-size:18px}
 .ball{width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
   font-family:var(--display);font-size:15px;font-variant-numeric:tabular-nums;flex:none}
-body.screen .row .ball{width:clamp(48px,6vw,84px);height:clamp(48px,6vw,84px);font-size:clamp(20px,2.6vw,36px)}
+body.screen .row .ball{--bs:clamp(30px,min(calc(4.6vw / var(--k,1)),7.5vh),64px);width:var(--bs);height:var(--bs);font-size:calc(var(--bs)*.42)}
+body.screen{--chrome:330px}body.screen.hosting{--chrome:430px}
+body.screen #result{gap:clamp(3px,.5vw,8px)}
+body.screen .stage{gap:8px;padding:12px}
+body.screen .rank li{padding:6px 12px}
 .ball.o{background:var(--orange);color:var(--on-orange)}
 .ball.b{background:var(--blue);color:var(--on-blue)}
 .ball.s{background:var(--special);color:var(--on-special)}
@@ -75,12 +80,14 @@ body.screen .row .ball{width:clamp(48px,6vw,84px);height:clamp(48px,6vw,84px);fo
 .panel input{font:inherit;font-size:17px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .nums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 .nums button{aspect-ratio:1;max-width:100%;padding:0;border-radius:50%;background:var(--bg);color:var(--ink);font-family:var(--display);font-weight:400;font-size:clamp(13px,3.6vw,17px);font-variant-numeric:tabular-nums}
-.nums button.on{background:var(--orange);color:var(--on-orange)}
+/* 玩家自己的號碼用中性綠色：橘＝聯亞、藍＝聯揚，兩家都不偏 */
+:root{--pick:#1FA971;--on-pick:#03261A}
+.nums button.on{background:var(--pick);color:var(--on-pick)}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
 .acts .grow{flex:1}
 .ticket .row{justify-content:flex-start}
 .ticket .ball{background:var(--bg);color:var(--ink)}
-.ticket .ball.hit{background:var(--orange);color:var(--on-orange)}
+.ticket .ball.hit{background:var(--pick);color:var(--on-pick)}
 .ticket .ball.sp{background:var(--special);color:var(--on-special)}
 .prize{font-family:var(--display);font-size:30px;color:var(--orange-ink);line-height:1.1}
 .prize small{display:block;font-family:var(--body);font-size:14px;color:var(--ink);font-weight:700}
@@ -88,12 +95,39 @@ body.screen .row .ball{width:clamp(48px,6vw,84px);height:clamp(48px,6vw,84px);fo
 .board h3{margin:0 0 8px;font-size:14px;letter-spacing:.04em;color:var(--muted)}
 .rank{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .rank li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--surface);border-radius:10px;padding:8px 12px;font-variant-numeric:tabular-nums}
-.rank li.me{outline:2px solid var(--blue)}
+.rank li.me{outline:3px solid var(--pick)}
+/* 公司顏色：聯亞＝橘框、聯揚＝藍框 */
+.rank li.co-a{box-shadow:inset 4px 0 0 var(--orange)}.rank li.co-b{box-shadow:inset 4px 0 0 var(--blue)}
 .rank .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
-.tag.w{background:var(--orange);color:var(--on-orange)}
+.tag.w{background:var(--pick);color:var(--on-pick)}
 .tag.r{background:var(--blue-soft);color:var(--blue-ink)}
 .tag.z{color:var(--muted)}
+/* 投注中名單：名字小膠囊，64 人也排得下 */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--surface);border-radius:99px;padding:4px 10px;font-weight:700;font-size:13px;white-space:nowrap;max-width:10em;overflow:hidden;text-overflow:ellipsis}
+.chip.me{outline:3px solid var(--pick);outline-offset:1px}
+.chip.co-a{box-shadow:inset 0 0 0 2px var(--orange)}.chip.co-b{box-shadow:inset 0 0 0 2px var(--blue)}
+.coLegend{display:flex;gap:12px;font-size:12px;color:var(--muted);font-weight:700;margin:-4px 0 8px}.coLegend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:4px;vertical-align:-1px}
+body.screen .coLegend{font-size:clamp(12px,1.1vw,16px)}
+.chip.more{background:transparent;color:var(--muted)}
+.coSel{display:flex;align-items:center;gap:8px}
+.coSel span{font-size:14px;font-weight:700;color:var(--muted);margin-right:4px}
+.coSel button{flex:1;background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:9px 10px}
+.coSel button.on{background:var(--pick);color:var(--on-pick);border-color:var(--pick)}
+.tally{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.tally div{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:6px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.tally span{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tally b{font-size:24px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+.tally small{font-size:11px;color:var(--muted)}
+.podium{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.podium.top{border-color:var(--pick)}
+.podium .ph{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.podium .ph b{font-size:clamp(18px,2vw,28px);font-weight:900;color:var(--ink)}
+.podium .ph span{font-size:clamp(14px,1.4vw,20px);font-weight:700;color:var(--muted)}
+.chips.big .chip{background:var(--bg);font-size:clamp(14px,1.5vw,22px);padding:4px 12px;max-width:12em}
+.tally.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.screen .tally span{font-size:clamp(12px,1.3vw,16px)}body.screen .tally b{font-size:clamp(22px,2.8vw,38px)}
 body.screen .scr{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;align-items:start}
 @media (max-width:760px){body.screen .scr{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.ball.new{animation:none}}
@@ -113,7 +147,7 @@ body.screen .scr{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);
     <button type="button" class="btn-ghost" id="sndBtn" style="padding:6px 12px;font-size:13px" aria-pressed="true">音效：開</button>
     <button type="button" class="btn-ghost" id="bgmBtn" style="padding:6px 12px;font-size:13px" hidden>背景音樂：開</button>
   </header>
-  <div id="msg" class="note">連線中…</div>
+  <div id="msg" class="note" hidden>連線中…</div>
   <div id="host" class="host" hidden></div>
   <div id="settings"></div>
   <div class="scr">
@@ -127,39 +161,71 @@ body.screen .scr{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);
       <div id="board"></div>
     </div>
   </div>
+  <div class="sub" id="ver" style="text-align:center;font-size:11px;opacity:.7">版本 12/23-v18</div>
+  <div class="sub" id="net" style="text-align:center;font-size:11px;opacity:.7">同步伺服器連線中…</div>
   <a id="modeLink" class="sub" href="#screen">大螢幕模式（投影用）→</a>
 </div>
 
 <script>
-const TOPIC="partygame-lotto-h4n9c2x6";
-/* ---------- ntfy 即時連線（免登入） ---------- */
-const NTFY="https://ntfy.sh";
-const TP=TOPIC+"-p";
-let isHost=location.hash==="#host",demo=false,es=null;
+const TOPIC="game",TP="player";
+/* ---------- 即時連線：公開 MQTT 伺服器（免登入）----------
+   12/23 起 ntfy.sh 擋掉了台灣網路的「送出」（回 403 blocked），改用 MQTT。
+   同時連兩家公開伺服器（EMQX、HiveMQ），送出時兩邊都送、收到時自動去重，其中一家掛了另一家照常運作。
+   遊戲狀態和每位玩家的投注都用「保留訊息」(retain) 存在伺服器上，後來才打開頁面的人一連上就會收到最新狀態。 */
+const MQ_BASE="wto-partylotto/h4n9c2x6";
+/* 第三家走一般網頁的 443 連線埠：有些電信、公司 Wi-Fi 會擋 8084/8884 這類特殊連線埠，443 幾乎不會被擋 */
+const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://mqtt.eclipseprojects.io:443/mqtt"];
+const BROKER_NAMES=["EMQX","HiveMQ","Eclipse"];
+const MQTT_URL="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.esm.js";
+const MQTT_UMD=["https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js","https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"];
+/* 載入連線程式：先用新式載入，不行就改用一般 <script>，再不行換另一個下載來源 */
+function loadMqtt(){return import(MQTT_URL).then(m=>m.default||m).catch(()=>new Promise((res,rej)=>{let i=0;const next=()=>{if(window.mqtt)return res(window.mqtt);if(i>=MQTT_UMD.length)return rej(new Error("mqtt load failed"));
+  const sc=document.createElement("script");sc.src=MQTT_UMD[i++];sc.onload=()=>window.mqtt?res(window.mqtt):next();sc.onerror=next;document.head.appendChild(sc)};next()}))}
+let mqLoadErr=false;
+/* 頁面最下方顯示每台同步伺服器的連線狀態，方便現場排查 */
+function showNet(){const el=document.querySelector("#net");if(!el)return;
+  if(demo){el.textContent="單機模式（不連線）";return}
+  if(mqLoadErr){el.textContent="同步：連線程式下載失敗，請換網路後重新整理";return}
+  const n=mqClients.filter(c=>c.connected).length;
+  el.textContent=`同步伺服器 ${n}/${BROKERS.length}：`+BROKERS.map((_,i)=>BROKER_NAMES[i]+(mqClients[i]&&mqClients[i].connected?" ✓":" ✗")).join("・")}
+let isHost=location.hash==="#host",demo=false,es=null,mqClients=[];
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const uid=(()=>{let id=store.get("party:id");if(!id){id="p"+Math.random().toString(36).slice(2,12);store.set("party:id",id)}return id})();
+const mqTopic=(topic,obj)=>topic===TOPIC?MQ_BASE+"/game":MQ_BASE+"/p/"+obj.id;
+function pubOne(c,t,body){return new Promise(res=>{if(!c.connected)return res(false);const to=setTimeout(()=>res(false),6000);
+  try{c.publish(t,body,{qos:1,retain:true},err=>{clearTimeout(to);res(!err)})}catch(e){clearTimeout(to);res(false)}})}
 async function pub(topic,obj){
   if(demo)return true;
+  const t=mqTopic(topic,obj),body=JSON.stringify(obj);
   for(let i=0;i<4;i++){
-    try{const r=await fetch(NTFY+"/"+topic,{method:"POST",body:JSON.stringify(obj)});if(r.ok)return true;if(r.status!==429)return false}catch(e){}
-    await new Promise(r=>setTimeout(r,3000*(i+1)));
+    const ok=(await Promise.all(mqClients.map(c=>pubOne(c,t,body)))).some(Boolean);
+    if(ok)return true;
+    await new Promise(r=>setTimeout(r,1500*(i+1)));
   }
   return false;
 }
 function connect(onGame,onPlayer){
   let opened=false;
-  const t=setTimeout(()=>{if(!opened)offerDemo()},5000);
-  es=new EventSource(`${NTFY}/${TOPIC},${TP}/sse?since=12h`);
-  es.onopen=()=>{opened=true;clearTimeout(t);if(!demo)showMsg("")};
-  es.onerror=()=>{if(opened&&!demo)showMsg("連線中斷，正在自動重新連線…",true)};
-  es.onmessage=e=>{
-    let m,d;try{m=JSON.parse(e.data)}catch(x){return}
-    if(m.event==="open"){opened=true;clearTimeout(t);if(!demo)showMsg("");return}
-    if(m.event!=="message"||!m.message)return;
-    try{d=JSON.parse(m.message)}catch(x){return}
-    if(!d||typeof d!=="object"||typeof d.round!=="string"||typeof d.t!=="number")return;
-    if(m.topic===TOPIC)onGame(d);else if(m.topic===TP&&typeof d.id==="string")onPlayer(d);
-  };
+  const t=setTimeout(()=>{if(!opened)offerDemo()},9000);
+  setTimeout(()=>{if(!opened&&!demo)showMsg("連線中…")},1500); /* 一般 1～2 秒內就連上：不先顯示提示，畫面就不會往上跳 */
+  const upd=()=>{showNet();if(demo)return;const any=mqClients.some(c=>c.connected);
+    if(any){if(!opened){opened=true;clearTimeout(t)}showMsg("")}else if(opened)showMsg("連線中斷，正在自動重新連線…",true)};
+  loadMqtt().then(mqtt=>{
+    for(const url of BROKERS){
+      const c=mqtt.connect(url,{clientId:"wtolotto_"+uid+"_"+Math.random().toString(36).slice(2,6),clean:true,reconnectPeriod:2500,connectTimeout:8000,keepalive:30});
+      mqClients.push(c);
+      c.on("connect",()=>{c.subscribe([MQ_BASE+"/game",MQ_BASE+"/p/+"],{qos:1});upd()});
+      c.on("close",upd);c.on("offline",upd);c.on("error",()=>{});
+      c.on("message",(topic,payload,packet)=>{
+        let d;try{d=JSON.parse(new TextDecoder().decode(payload))}catch(x){return}
+        if(!d||typeof d!=="object"||typeof d.round!=="string"||typeof d.t!=="number")return;
+        /* 連上時伺服器先送來的「保留訊息」是舊紀錄：直接套用、不播開球動畫 */
+        const replay=!!(packet&&packet.retain);
+        if(topic===MQ_BASE+"/game")onGame(d,replay);else if(typeof d.id==="string"&&Array.isArray(d.picks))onPlayer(d);
+      });
+    }
+    showNet();
+  }).catch(()=>{mqLoadErr=true;showNet()});
 }
 /* 預覽視窗等沙盒環境會擋表單送出：改由程式觸發，所有環境都能用 */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('button[type="submit"]');
@@ -169,37 +235,44 @@ document.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.isComposing)return
 function offerDemo(){
   const m=document.querySelector("#msg");m.hidden=false;m.classList.add("warn");
   m.innerHTML=`連不上遊戲伺服器（網路被擋或沒有網路），畫面會自動重試。<br><button class="btn-main" id="demoBtn" style="margin-top:8px">單機試玩（只在這台裝置，不同步）</button>`;
-  m.querySelector("#demoBtn").addEventListener("click",()=>{demo=true;isHost=true;try{es&&es.close()}catch(e){}
+  m.querySelector("#demoBtn").addEventListener("click",()=>{demo=true;isHost=true;try{mqClients.forEach(c=>c.end(true))}catch(e){}
     showMsg("單機試玩中：主持人按鈕和你的卡在同一個畫面，不會同步到其他手機。");renderAll();});
 }
 function showMsg(t,warn){const m=document.querySelector("#msg");m.hidden=!t;m.textContent=t||"";m.classList.toggle("warn",!!warn)}
 
-let MAXN=20,BR=0.07,DRAW=10;const PICK=6;const DRAWS=[6,7,8,9,10];
-const DEF_TIERS=["頭獎","貳獎","參獎","普獎"];let TIERS=DEF_TIERS;
+let MAXN=20,BR=0.07,DRAW=10;const PICK=6;const DRAWS=[6,7,8,9,10,11,12];
+/* 獎項：0 頭獎(中6)・1 貳獎(中5)・2 參獎(中4)・3 普獎(中3)・4 槓龜獎(全部沒中) */
+const DEF_TIERS=["頭獎","貳獎","參獎","普獎","槓龜獎"];let TIERS=DEF_TIERS;
+const normTiers=a=>Array.isArray(a)&&a.length>=4?[0,1,2,3,4].map(i=>String(a[i]||DEF_TIERS[i])):DEF_TIERS;
 const CFG_KEY="partylotto:cfg";let cfg=null;
 const RANGES=[20,25,30,35,38,42,49];
 function loadCfg(key,def){try{const c=JSON.parse(store.get(key)||"null");return c&&typeof c==="object"?{...def,...c}:{...def}}catch(e){return {...def}}}
 function applyHeader(title,sub){$("#brand").textContent=title;$("#subt").textContent=sub;$("#subt").hidden=!sub;document.title=title}
 function closeCfg(){$("#settings").innerHTML=""}
-cfg=loadCfg(CFG_KEY,{title:"樂透開獎",sub:"",maxn:20,draw:10,prizes:DEF_TIERS});
+/* 預設獎金（每人）：頭、貳、參、普、槓龜（12/23 決定） */
+const DEF_AMTS=[10000,5000,3000,2000,10000];
+cfg=loadCfg(CFG_KEY,{title:"樂透開獎",sub:"",maxn:20,draw:10,prizes:DEF_TIERS,amounts:DEF_AMTS});
+/* 這台裝置之前存過設定的話，也一次性把貳獎改成 5,000（其他獎項保留原本填的金額），之後在設定裡改了就照新的 */
+if(cfg.amtV!==2){cfg={...cfg,amounts:DEF_AMTS.slice(),amtV:2};store.set(CFG_KEY,JSON.stringify(cfg))}
 function setRange(n,d){MAXN=RANGES.includes(n)?n:30;DRAW=DRAWS.includes(d)?d:6;BR=MAXN<=20?0.07:MAXN<=30?0.058:MAXN<=38?0.052:0.045}
 function hdr(){const t=game?.title||(isHost?cfg.title:"樂透開獎"),s0=game?(game.sub||""):(isHost?cfg.sub:"");
-  applyHeader(t,(s0?s0+"・":"")+`${MAXN} 選 6・開 ${DRAW} 顆・中 3 個就有獎`)}
+  applyHeader(t,(s0?s0+"・":"")+`${MAXN} 選 6・開 ${DRAW} 顆・中 3 個以上有獎・全沒中也有獎`)}
 function openCfg(){
-  const lv=["對中 6 個","對中 5 個","對中 4 個","對中 3 個"];
+  const lv=["對中 6 個","對中 5 個","對中 4 個","對中 3 個","全部沒中（對中 0 個）"];
   $("#settings").innerHTML=`<form class="panel cfg" id="cfgf"><h2>遊戲設定</h2>
     <label>標題<input id="cTitle" maxlength="20" value="${esc(cfg.title)}"></label>
     <label>副標（可留空）<input id="cSub" maxlength="40" value="${esc(cfg.sub)}"></label>
     <label>號碼範圍<select id="cMax">${RANGES.map(n=>`<option value="${n}" ${n===cfg.maxn?"selected":""}>1–${n}${n===20?"（號碼少，中獎人數最多）":n===30?"（建議）":n===49?"（同大樂透，很難中）":""}</option>`).join("")}</select></label>
     <label>每局開出幾顆球<select id="cDraw">${DRAWS.map(n=>`<option value="${n}" ${n===cfg.draw?"selected":""}>${n} 顆${n===6?"（標準）":""}</option>`).join("")}</select></label>
-    ${lv.map((l,i)=>`<label>${l} 的獎項名稱<input id="cP${i}" maxlength="16" value="${esc(cfg.prizes[i]||DEF_TIERS[i])}"></label>`).join("")}
+    ${lv.map((l,i)=>`<div style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px"><label>${l} 的獎項名稱<input id="cP${i}" maxlength="16" value="${esc(cfg.prizes[i]||DEF_TIERS[i])}"></label><label>每人獎金（元）<input id="cA${i}" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="${(cfg.amounts||[])[i]||""}"></label></div>`).join("")}
+    <p class="sub" style="margin:0">獎金只會出現在主持人下載的結果表格，大螢幕和手機不會顯示。</p>
     <div class="sub" id="cInfo"></div>
     <div class="acts"><button class="btn-main" type="submit">儲存設定</button><button type="button" class="btn-ghost" id="cClose">關閉</button></div>
     <p class="sub" style="margin:0">設定存在這台裝置，按下一次「開放投注／新的一局」時套用到大家的畫面。</p></form>`;
   $("#cClose").addEventListener("click",closeCfg);
   $("#cfgf").addEventListener("submit",e=>{e.preventDefault();
     cfg={title:$("#cTitle").value.trim()||"樂透開獎",sub:$("#cSub").value.trim(),maxn:+$("#cMax").value,draw:+$("#cDraw").value,
-      prizes:[0,1,2,3].map(i=>$("#cP"+i).value.trim()||DEF_TIERS[i])};
+      prizes:[0,1,2,3,4].map(i=>$("#cP"+i).value.trim()||DEF_TIERS[i]),amounts:[0,1,2,3,4].map(i=>Math.max(0,Math.round(+$("#cA"+i).value||0))),amtV:2};
     store.set(CFG_KEY,JSON.stringify(cfg));
     if(!game){$("#cInfo").innerHTML=`<b>已儲存</b>，按「開放投注」後套用。`;setRange(cfg.maxn,cfg.draw);fillDrum([]);hdr();renderAll();return}
     const bet=players.filter(p=>p.round===game.round&&Array.isArray(p.picks)).length;
@@ -211,7 +284,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
 const cls=n=>n%2?"o":"b";
-const isScreen=()=>location.hash==="#screen"||location.hash==="#host";
+/* 大螢幕版面：#screen，或用電腦（寬螢幕）開 #host。主持人用手機開 #host 時是一般手機版面，也能自己選號投注一起玩 */
+const isScreen=()=>location.hash==="#screen"||(location.hash==="#host"&&innerWidth>=760);
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* ---------- 音效（Web Audio 即時合成，不需音檔） ---------- */
 let actx=null,soundOn=store.get("partylotto:sound")!=="off";
@@ -234,7 +308,7 @@ const sfx={
 };
 /* 背景音樂：只在主持人／大螢幕播放，輕柔循環 C–Am–F–G */
 let bgmOn=store.get("partylotto:bgm")!=="off",bgmGain=null,bgmTimer=null,bgmNext=0,bgmStep=0;
-const BGM_CH=[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],BEAT=.6,BGM_VOL=.5;
+const BGM_CH=[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],BEAT=.6,BGM_VOL=.7;
 const mf=m=>440*Math.pow(2,(m-69)/12);
 function bnote(m,t,dur,type,vol){const c=actx;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=mf(m);
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.03);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
@@ -265,20 +339,22 @@ function setSound(v){soundOn=v;store.set("partylotto:sound",v?"on":"off");const 
 function rnd(n){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
 function quickPick(){const a=[...Array(MAXN)].map((_,i)=>i+1);for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,PICK).sort((x,y)=>x-y)}
 
-let game=null,players=[],pmap={},busy=false,confirmClose=false,confirmNew=false,confirmEnd=false,moreOpen=false;
-let picks=[],editing=false,localTicket=null,writeFailed=false;
-let shown=0,curRound=null,queue=[],animating=false,newestShown=-1;
+const gHist={},pHist={};
+let game=null,players=[],pmap={},busy=false,confirmClose=false,confirmNew=false,confirmEnd=false,confirmRestart=false,moreOpen=false;
+const COS=["聯亞","聯揚"];const coCls=p=>p&&p.co==="聯亞"?"co-a":p&&p.co==="聯揚"?"co-b":"";const coLegend=`<div class="coLegend"><span><i style="box-shadow:inset 0 0 0 2px var(--orange)"></i>聯亞</span><span><i style="box-shadow:inset 0 0 0 2px var(--blue)"></i>聯揚</span></div>`;let coSel=store.get("partylotto:co")||"",coErr=false;
+let boardAll=false,nameErr=false,picks=[],editing=false,localTicket=null,writeFailed=false;
+let qMax=-1,shown=0,curRound=null,queue=[],animating=false,newestShown=-1;
 
 function judge(p,balls){
   const m=p.filter(n=>balls.includes(n)).length;
-  const t=balls.length>=DRAW&&m>=3?6-m:null;
+  const done=balls.length>=DRAW,t=done&&m>=3?6-m:done&&m===0?4:null;
   return {m,s:false,t};
 }
 const revealed=()=>(game?.balls||[]).slice(0,shown);
 function myTicket(){
   if(!game)return null;
   const p=uid&&players.find(x=>x.id===uid&&x.round===game.round&&Array.isArray(x.picks));
-  if(p)return {name:p.name,picks:p.picks,shared:true};
+  if(p)return {name:p.name,co:p.co||"",picks:p.picks,shared:true};
   if(localTicket&&localTicket.round===game.round)return {...localTicket,shared:false};
   return null;
 }
@@ -289,11 +365,16 @@ let drumBalls=[],spinUntil=0,popBall=null,colors={};
 function readColors(){const cs=getComputedStyle(document.documentElement);
   for(const k of["orange","on-orange","blue","on-blue","drum","drum-rim","ink","muted","special","on-special"])colors[k]=cs.getPropertyValue("--"+k).trim()}
 function sizeCanvas(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.max(1,r.width*d);cv.height=Math.max(1,r.height*d)}
+/* 重新裝球時：原本就在機器裡的球留在原位，只補上缺的；新放進去的球先在背景模擬落定，畫面不會突然大跳 */
 function fillDrum(exclude){
-  const R=0.42,br=BR;drumBalls=[];
+  const R=0.42,br=BR,old={};for(const b of drumBalls)old[b.n]=b;
+  const next=[];let added=0;
   for(let n=1;n<=MAXN;n++){if(exclude.includes(n))continue;
-    const a=Math.random()*Math.PI*2,d=Math.random()*(R-br);
-    drumBalls.push({n,x:0.5+Math.cos(a)*d,y:0.55+Math.abs(Math.sin(a))*d*0.6,vx:(Math.random()-.5)*.004,vy:0})}
+    if(old[n]){next.push(old[n]);continue}
+    const a=Math.random()*Math.PI*2,d=Math.random()*(R-br);added++;
+    next.push({n,x:0.5+Math.cos(a)*d,y:0.55+Math.abs(Math.sin(a))*d*0.6,vx:(Math.random()-.5)*.004,vy:0})}
+  drumBalls=next;
+  if(added){const keep=spinUntil;spinUntil=0;for(let k=0;k<260;k++)step();spinUntil=keep;for(const b of drumBalls){b.vx*=.2;b.vy*=.2}}
 }
 function step(){
   const C={x:.5,y:.5},R=.42,br=BR,now=performance.now(),spinning=now<spinUntil;
@@ -324,28 +405,33 @@ function frame(){
   ctx.fillStyle=colors["drum-rim"];ctx.fillRect(W*.44,H*.02,W*.12,H*.06);
   for(const b of drumBalls)drawBall(b.x*W,b.y*H,W*BR,b.n,false);
   if(popBall){const t=Math.min(1,(performance.now()-popBall.t0)/700),e=1-Math.pow(1-t,3);
-    const y=H*(.5-.45*e),r=W*(BR+.06*e);drawBall(W*.5,y,r,popBall.n,popBall.special);if(t>=1&&performance.now()-popBall.t0>1100)popBall=null}
+    /* 放大後整顆球留在畫面內：終點高度 = 放大後半徑 + 邊距 */
+    const r=W*(BR+.06*e),yEnd=W*(BR+.06)+H*.03,y=H*.5+(yEnd-H*.5)*e;drawBall(W*.5,y,r,popBall.n,popBall.special);if(t>=1&&performance.now()-popBall.t0>2100)popBall=null}
   requestAnimationFrame(frame);
 }
 
-function syncDrum(){
-  if(!game){drumBalls.length||fillDrum([]);return}
-  if(game.round!==curRound){curRound=game.round;shown=(game.balls||[]).length;queue=[];newestShown=-1;fillDrum(game.balls||[]);return}
+function syncDrum(instant){
+  if(!game){curRound=null;shown=0;qMax=-1;queue=[];newestShown=-1;fillDrum([]);return}
+  if(game.round!==curRound){curRound=game.round;shown=(game.balls||[]).length;qMax=shown-1;queue=[];newestShown=-1;fillDrum(game.balls||[]);return}
   const balls=game.balls||[];
-  if(balls.length<shown){shown=balls.length;fillDrum(balls);return}
-  for(let i=shown+queue.length;i<balls.length;i++)queue.push(i);
+  if(balls.length<shown||(instant&&balls.length>shown+queue.length)){shown=balls.length;qMax=shown-1;queue=[];newestShown=-1;fillDrum(balls);return}
+  /* 主持人會先套用自己的狀態、再收到伺服器回傳的同一份：用 qMax 記錄已排進動畫的最後一顆，避免同一顆球跑兩次 */
+  for(let i=Math.max(shown,qMax+1);i<balls.length;i++){queue.push(i);qMax=i}
   runQueue();
 }
 async function runQueue(){
   if(animating||!queue.length)return;animating=true;renderHost();
   while(queue.length){
-    const i=queue.shift(),n=game.balls[i];
+    const i=queue.shift(),rd=curRound,n=game.balls[i];if(i<shown||n==null)continue;
     sfx.rattle(reduce?.6:2.2);if(!reduce){spinUntil=performance.now()+2200;await new Promise(r=>setTimeout(r,2200))}
+    if(curRound!==rd||i<shown)continue; /* 動畫途中換局或已直接套用：這顆不播 */
     drumBalls=drumBalls.filter(b=>b.n!==n);
     popBall={n,special:false,t0:performance.now()};sfx.pop();{const tk=isScreen()?null:myTicket();if(tk&&tk.picks.includes(n))sfx.hit();
       if(tk&&i===DRAW-1&&judge(tk.picks,game.balls).t!=null)setTimeout(()=>sfx.win(),900)}
     if(!reduce)await new Promise(r=>setTimeout(r,700));
+    if(curRound!==rd)continue;
     shown=i+1;newestShown=i;renderAll();
+    if(!reduce)await new Promise(r=>setTimeout(r,1000)); /* 多停一秒讓大家看清楚開出的球 */
     if(queue.length&&!reduce)await new Promise(r=>setTimeout(r,500));
   }
   animating=false;renderHost();
@@ -353,6 +439,7 @@ async function runQueue(){
 
 /* ---------- DOM render ---------- */
 function renderResult(){
+  $("#result").style.setProperty("--k",Math.max(1,DRAW/10)); /* 開 11–12 顆時球縮小，大螢幕仍排成一排 */
   const b=revealed();let h="";
   for(let i=0;i<DRAW;i++){
     h+=b[i]!=null?`<span class="ball ${cls(b[i])} ${i===newestShown?"new":""}" title="第${i+1}顆">${pad(b[i])}</span>`
@@ -374,7 +461,10 @@ function renderPanel(){
   if(game.phase==="betting"&&(!tk||editing)){
     const keepName=$("#nm")?.value??(tk?.name||store.get("partylotto:name")||"");
     el.innerHTML=`<form class="panel" id="betf"><h2>選 6 個號碼（1–${MAXN}）</h2>
-      <input id="nm" maxlength="12" placeholder="你的名字" value="${esc(keepName)}" autocomplete="nickname" required aria-label="你的名字">
+      <input id="nm" maxlength="12" placeholder="你的名字" value="${esc(keepName)}" autocomplete="nickname" required aria-label="你的名字" aria-invalid="${nameErr}" aria-describedby="nmErr" ${nameErr?'style="border:2px solid var(--orange);outline:none"':""}>
+      ${nameErr?`<div class="err" id="nmErr" role="alert" style="color:var(--orange-ink);font-weight:700;font-size:14px;margin-top:-4px">請先填寫你的名字，再送出投注</div>`:""}
+      <div class="coSel" role="radiogroup" aria-label="你的公司" ${coErr?'style="outline:2px solid var(--orange);outline-offset:3px;border-radius:12px"':""}><span>你的公司</span>${COS.map(c=>`<button type="button" role="radio" aria-checked="${coSel===c}" class="${coSel===c?"on":""}" data-co="${c}">${c}</button>`).join("")}</div>
+      ${coErr?`<div class="err" role="alert" style="color:var(--orange-ink);font-weight:700;font-size:14px;margin-top:-4px">請選擇你的公司（聯亞或聯揚），再送出投注</div>`:""}
       <div class="nums" style="grid-template-columns:repeat(${MAXN===20||MAXN===25?5:MAXN>42||MAXN%7===0?7:6},minmax(0,1fr))">${[...Array(MAXN)].map((_,i)=>`<button type="button" data-n="${i+1}" class="${picks.includes(i+1)?"on":""}" aria-pressed="${picks.includes(i+1)}">${pad(i+1)}</button>`).join("")}</div>
       <div class="acts"><button type="button" class="btn-ghost" id="qp">電腦選號</button><button type="button" class="btn-ghost" id="clr">清除</button>
       <button type="submit" class="btn-main grow" ${picks.length===PICK?"":"disabled"}>送出投注（${picks.length}/6）</button></div></form>`;
@@ -382,19 +472,27 @@ function renderPanel(){
       if(picks.includes(n))picks=picks.filter(x=>x!==n);else if(picks.length<PICK)picks=[...picks,n].sort((x,y)=>x-y);renderPanel()}));
     $("#qp").addEventListener("click",()=>{picks=quickPick();renderPanel()});
     $("#clr").addEventListener("click",()=>{picks=[];renderPanel()});
-    $("#betf").addEventListener("submit",e=>{e.preventDefault();submitBet($("#nm").value.trim())});
+    el.querySelectorAll(".coSel button").forEach(b=>b.addEventListener("click",()=>{coSel=b.dataset.co;store.set("partylotto:co",coSel);coErr=false;renderPanel()}));
+    $("#nm").addEventListener("input",()=>{if(nameErr&&$("#nm").value.trim()){nameErr=false;const f=document.activeElement===$("#nm");renderPanel();if(f){const i=$("#nm");i.focus();i.setSelectionRange(i.value.length,i.value.length)}}});
+    $("#betf").addEventListener("submit",e=>{e.preventDefault();const nm=$("#nm").value.trim();
+      if(!nm){nameErr=true;coErr=!coSel;renderPanel();const i=$("#nm");i.focus();i.scrollIntoView({block:"center",behavior:"smooth"});return}
+      if(!coSel){nameErr=false;coErr=true;renderPanel();$(".coSel").scrollIntoView({block:"center",behavior:"smooth"});return}
+      nameErr=coErr=false;submitBet(nm)});
     return;
   }
   if(!tk){el.innerHTML=`<div class="panel"><h2>這一局你沒有投注</h2><p class="sub" style="margin:0">一起看開獎，下一局記得在投注時間內選號。</p></div>`;return}
   const b=revealed(),r=judge(tk.picks,b),left=DRAW-b.length;
-  const hint=game.phase==="ended"?`<div class="sub"><b>本局已提前結束</b>，沒有開完球，這局不發獎。</div>`:b.length===DRAW?(r.t!=null?`<div class="prize">${TIERS[r.t]}！<small>中 ${r.m} 個，快舉手領獎！</small></div>`:`<div class="sub">這局沒中，下一局再拚。</div>`)
+  const hint=game.phase==="ended"?`<div class="sub"><b>本局已提前結束</b>，沒有開完球，這局不發獎。</div>`:b.length===DRAW?(r.t!=null?`<div class="prize">${TIERS[r.t]}！<small>${r.m?`中 ${r.m} 個`:"一個都沒中，反而中獎"}，快舉手領獎！</small></div>`:`<div class="sub">這局沒中，下一局再拚。</div>`)
+    :b.length&&r.m===0?`<div class="sub"><b>還沒中任何號碼！</b>再中 3 個有獎，或撐到最後一個都不中，拿「${esc(TIERS[4])}」</div>`
     :b.length&&r.m<3&&3-r.m<=left?`<div class="sub"><b>再中 ${3-r.m} 個就有獎！</b>還剩 ${left} 顆球</div>`
     :b.length&&r.m>=3?`<div class="sub"><b>已經中獎了！</b>再中越多獎越大</div>`:"";
-  el.innerHTML=`<div class="panel ticket"><div class="phase"><span><b>${esc(tk.name)}</b> 的彩券</span><span>中 ${r.m} 個</span></div>
+  el.innerHTML=`<div class="panel ticket"><div class="phase"><span><b>${esc(tk.name)}</b>${tk.co?`（${esc(tk.co)}）`:""} 的彩券</span><span>中 ${r.m} 個</span></div>
     <div class="row">${tk.picks.map(n=>`<span class="ball ${b.includes(n)?"hit":""}">${pad(n)}</span>`).join("")}</div>
     ${hint}
     ${!tk.shared?`<div class="note warn">${writeFailed?"沒有連線權限，":""}你的彩券只存在這支手機上，得獎名單不會顯示你。中獎時舉手就好。</div>`:""}
-    ${game.phase==="betting"?`<button class="btn-ghost" id="edit">修改號碼</button>`:""}</div>`;
+    ${game.phase==="betting"?`<button class="btn-ghost" id="edit">修改號碼</button>`:""}
+    ${b.length===DRAW&&game.phase!=="ended"?`<button class="btn-blue" id="saveRes">儲存我的結果圖（給工作人員確認）</button>`:""}</div>`;
+  $("#saveRes")?.addEventListener("click",()=>showResultImage(tk,b,r));
   $("#edit")?.addEventListener("click",()=>{editing=true;picks=tk.picks.slice();renderPanel()});
 }
 function renderBoard(){
@@ -402,78 +500,192 @@ function renderBoard(){
   const b=revealed();
   const rows=players.filter(p=>p.round===game.round&&Array.isArray(p.picks)).map(p=>({...p,...judge(p.picks,b)}));
   if(!rows.length){el.innerHTML=`<section class="board"><h3>得獎名單</h3><div class="note">還沒有人投注。</div></section>`;return}
-  if(!b.length){el.innerHTML=`<section class="board"><h3>已投注 ${rows.length} 人</h3><ol class="rank">${rows.slice().sort((a,c)=>(a.t||0)-(c.t||0)).map(p=>`<li class="${p.id===uid?"me":""}"><span class="nm">${esc(p.name||"玩家")}</span><span class="tag z">已投注</span></li>`).join("")}</ol></section>`;return}
+  if(!b.length){
+    /* 最新投注的排前面；大螢幕依剩餘高度只顯示放得下的人數，其餘顯示「另外 N 人」，畫面不會超出 */
+    const list=rows.slice().sort((a,c)=>(c.t||0)-(a.t||0));let shownN=list.length;
+    if(isScreen()){const w=($("#side").clientWidth||360),perRow=Math.max(2,Math.floor(w/96)),rowsFit=Math.max(2,Math.floor((innerHeight-(isHost?340:270))/34));
+      if(list.length>perRow*rowsFit)shownN=perRow*rowsFit-1}
+    el.innerHTML=`<section class="board"><h3>已投注 ${rows.length} 人</h3>${coLegend}<div class="chips">${list.slice(0,shownN).map(p=>`<span class="chip ${coCls(p)} ${p.id===uid?"me":""}">${esc(p.name||"玩家")}</span>`).join("")}${shownN<list.length?`<span class="chip more">…另外 ${list.length-shownN} 人</span>`:""}</div></section>`;return}
   rows.sort((a,c)=>(a.t??99)-(c.t??99)||c.m-a.m);
-  const done=b.length===DRAW,wins=rows.filter(p=>p.t!=null).length,max=isScreen()?14:10;
-  let list=rows.slice(0,max);const mi=rows.findIndex(p=>p.id===uid);if(mi>=max)list.push(rows[mi]);
-  el.innerHTML=`<section class="board"><h3>${done?`得獎名單・${wins} 人中獎`:game.phase==="ended"?"本局提前結束・對中最多":"目前對中最多"}</h3><ol class="rank">${list.map(p=>`<li class="${p.id===uid?"me":""}"><span class="nm">${esc(p.name||"玩家")}</span>${
-    p.t!=null?`<span class="tag w">${TIERS[p.t]}</span>`:p.m?`<span class="tag r">中 ${p.m} 個</span>`:`<span class="tag z">—</span>`}</li>`).join("")}</ol></section>`;
+  const done=b.length===DRAW,wins=rows.filter(p=>p.t!=null).length,max=isScreen()?Math.max(4,Math.min(14,Math.floor((innerHeight-(isHost?240:170)-(b.length===DRAW?90:0))/40))):10;
+  /* 開完獎：各獎項中獎人數統計 */
+  const sum=b.length===DRAW&&game.phase!=="ended"?`<div class="tally">${[0,1,2,3,4].map(t=>`<div><span>${esc(TIERS[t])}</span><b>${rows.filter(p=>p.t===t).length}</b><small>人</small></div>`).join("")}</div>`:"";
+  /* 大螢幕開完獎：頭獎、貳獎（以及很少見的槓龜獎）列出名字，參獎、普獎只列人數 */
+  if(isScreen()&&done&&game.phase!=="ended"){
+    const who=t=>rows.filter(p=>p.t===t);
+    const named=t=>{const ps=who(t);return `<div class="podium${t===0?" top":""}"><div class="ph"><b>${esc(TIERS[t])}</b><span>${ps.length} 人</span></div>${ps.length?`<div class="chips big">${ps.map(p=>`<span class="chip ${coCls(p)}">${esc(p.name||"玩家")}</span>`).join("")}</div>`:`<div class="sub">本局沒有人中${esc(TIERS[t])}</div>`}</div>`};
+    const cnt=t=>`<div><span>${esc(TIERS[t])}</span><b>${who(t).length}</b><small>人</small></div>`;
+    const zero=who(4);
+    el.innerHTML=`<section class="board"><h3>得獎結果・${wins} 人中獎</h3>${coLegend}${named(0)}${named(1)}
+      <div class="tally three">${cnt(2)}${cnt(3)}${cnt(4)}</div>
+      ${zero.length?`<div class="sub" style="margin-top:6px">${esc(TIERS[4])}：<b style="color:var(--ink)">${zero.map(p=>esc(p.name||"玩家")).join("、")}</b></div>`:""}</section>`;
+    return}
+  /* 手機可展開看全部人的結果；大螢幕維持只顯示放得下的前幾名 */
+  const canAll=!isScreen()&&rows.length>max,all=canAll&&boardAll;
+  let list=all?rows:rows.slice(0,max);const mi=rows.findIndex(p=>p.id===uid);if(!all&&mi>=max)list.push(rows[mi]);
+  el.innerHTML=`<section class="board">${sum}<h3>${done?`得獎名單・${wins} 人中獎`:game.phase==="ended"?"本局提前結束・對中最多":"目前對中最多"}</h3>${coLegend}<ol class="rank">${list.map(p=>`<li class="${coCls(p)} ${p.id===uid?"me":""}"><span class="nm">${esc(p.name||"玩家")}</span>${
+    p.t!=null?`<span class="tag w">${TIERS[p.t]}</span>`:p.m?`<span class="tag r">中 ${p.m} 個</span>`:`<span class="tag z">—</span>`}</li>`).join("")}</ol>${canAll?`<button class="btn-ghost" id="boardAll" style="width:100%;margin-top:8px">${all?"收起，只看前 "+max+" 名":`看完整名單（全部 ${rows.length} 人）`}</button>`:""}</section>`;
+  $("#boardAll")?.addEventListener("click",()=>{boardAll=!boardAll;renderBoard();if(!boardAll)$("#board").scrollIntoView({block:"start",behavior:"smooth"})});
 }
 function renderHost(){
   const h=$("#host");h.hidden=!isHost;if(!isHost)return;
   const ph=game?.phase,n=(game?.balls||[]).length,bet=players.filter(p=>game&&p.round===game.round&&Array.isArray(p.picks)).length;
-  let html=`<span class="lbl">主持人</span>`;
+  /* 主持人列標出目前狀態，避免誤以為「沒有開放投注」 */
+  const stTxt=!game?"・待機中（參加者還不能投注）":ph==="betting"?`・投注開放中（${bet} 人已投注）`:ph==="drawing"?"・開獎中":ph==="ended"?"・本局已結束":"・本局開獎完畢";
+  let html=`<span class="lbl">主持人${stTxt}</span>`;
   if(!game)html+=`<button class="btn-main" id="hOpen">開放投注</button>`;
   else if(ph==="betting")html+=confirmClose?`<span class="lbl">截止後不能再改號碼（${bet} 人已投注）</span><button class="btn-main" id="hClose2">確定截止</button><button class="btn-ghost" id="hCancel">取消</button>`
     :`<button class="btn-main" id="hClose" ${busy?"disabled":""}>截止投注，開始開獎</button>`;
   else if(ph==="drawing")html+=`<button class="btn-main" id="hDraw" ${busy||animating?"disabled":""}>${n===DRAW-1?"開出最後一顆":`開出第 ${n+1} 顆球`}</button>`;
-  else html+=confirmNew?`<span class="lbl">開新一局會清掉本局結果</span><button class="btn-main" id="hNew2">確定新的一局</button><button class="btn-ghost" id="hCancel">取消</button>`
-    :`<button class="btn-main" id="hNew" ${busy||animating?"disabled":""}>新的一局</button>`;
+  else html+=confirmNew?`<span class="lbl">回到待機？畫面會清空，下載過結果再按</span><button class="btn-main" id="hNew2">確定回到待機</button><button class="btn-ghost" id="hCancel">取消</button>`
+    :`<button class="btn-main" id="hNew" ${busy||animating?"disabled":""}>回到待機（準備新的一局）</button>`;
   if(game&&(ph==="betting"||ph==="drawing")){
-    if(confirmEnd)html=`<span class="lbl">提前結束本局？剩下的球不開，這局不發獎</span><button class="btn-main" id="hEnd2">確定結束</button><button class="btn-ghost" id="hCancel">取消</button>`;
-    else html+=moreOpen?`<button class="btn-ghost" id="hEnd">提前結束本局</button>`:`<button class="btn-ghost" id="hMore" aria-label="更多主持人選項" title="更多">⋯</button>`;
+    if(confirmRestart)html=`<span class="lbl">取消本局、回到待機？本局的投注和開出的球都會清掉</span><button class="btn-main" id="hRe2">確定回到待機</button><button class="btn-ghost" id="hCancel">取消</button>`;
+    else if(confirmEnd)html=`<span class="lbl">提前結束本局？剩下的球不開，這局不發獎</span><button class="btn-main" id="hEnd2">確定結束</button><button class="btn-ghost" id="hCancel">取消</button>`;
+    else html+=moreOpen?`<button class="btn-ghost" id="hEnd">提前結束本局</button><button class="btn-ghost" id="hRe">取消本局，回到待機</button>`:`<button class="btn-ghost" id="hMore" aria-label="更多主持人選項" title="更多">⋯</button>`;
   }
-  if(!confirmEnd&&!confirmClose&&!confirmNew)html+=`<button class="btn-ghost" id="hCfg">設定</button>`;
+  if(!confirmEnd&&!confirmClose&&!confirmNew&&!confirmRestart){
+    if(finishedRounds().length)html+=`<button class="btn-ghost" id="hCsv" title="下載這一局所有玩家的結果（Excel 可開）">下載本局結果</button>`;
+    html+=`<button class="btn-ghost" id="hCfg">設定</button>`}
   h.innerHTML=html;
+  h.querySelector("#hCsv")?.addEventListener("click",downloadCsv);
   h.querySelector("#hCfg")?.addEventListener("click",()=>{$("#settings").innerHTML?closeCfg():openCfg()});
   on2("#hMore",()=>{moreOpen=true;renderHost()});on2("#hEnd",()=>{confirmEnd=true;renderHost()});
+  on2("#hRe",()=>{confirmRestart=true;renderHost()});on2("#hRe2",()=>{confirmRestart=moreOpen=false;goIdle()});
   on2("#hEnd2",()=>{confirmEnd=moreOpen=false;writeGame({...game,phase:"ended"})});
   function on2(id,f){h.querySelector(id)?.addEventListener("click",f)}
   const on=(id,f)=>h.querySelector(id)?.addEventListener("click",f);
-  on("#hOpen",openRound);on("#hNew2",()=>{confirmNew=false;openRound()});on("#hNew",()=>{confirmNew=true;renderHost()});
+  on("#hOpen",openRound);on("#hNew2",()=>{confirmNew=false;goIdle()});on("#hNew",()=>{confirmNew=true;renderHost()});
   on("#hClose",()=>{confirmClose=true;renderHost()});on("#hClose2",()=>{confirmClose=false;writeGame({...game,phase:"drawing"})});
-  on("#hCancel",()=>{confirmClose=confirmNew=confirmEnd=moreOpen=false;renderHost()});on("#hDraw",drawBall1);
+  on("#hCancel",()=>{confirmClose=confirmNew=confirmEnd=confirmRestart=moreOpen=false;renderHost()});on("#hDraw",drawBall1);
 }
-function renderAll(){document.body.classList.toggle("screen",isScreen());$("#bgmBtn").hidden=!(isHost||isScreen());hdr();
-  $("#modeLink").hidden=isHost;$("#modeLink").textContent=isScreen()?"← 回到我的彩券":"大螢幕模式（投影用）→";$("#modeLink").href=isScreen()?"#":"#screen";
+function renderAll(){document.body.classList.toggle("screen",isScreen());document.body.classList.toggle("hosting",!!isHost);$("#bgmBtn").hidden=!(isHost||isScreen());hdr();
+  $("#modeLink").hidden=true; /* 參與者只用手機玩：不顯示大螢幕切換連結；大螢幕請直接開 #screen */$("#modeLink").textContent=isScreen()?"← 回到我的彩券":"大螢幕模式（投影用）→";$("#modeLink").href=isScreen()?"#":"#screen";
   renderHost();renderPhase();renderResult();renderPanel();renderBoard()}
+
+/* ---------- 結果圖：開完獎後產生一張圖片，讓玩家存到相簿給工作人員看 ---------- */
+function resultCanvas(tk,balls,r){
+  const W=1080,H=505+Math.ceil(DRAW/(DRAW>10?6:5))*115+40+80+135+40+210+130,c=document.createElement("canvas");S=2;c.width=W*S;c.height=H*S;const x=c.getContext("2d");x.scale(S,S); /* 2 倍解析度：2160 px 寬 */
+  const F='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif',N='Bungee,"Arial Black",sans-serif';
+  const T=(t,y,size,col,font=F,w=700)=>{x.font=`${w} ${size}px ${font}`;x.fillStyle=col;x.textAlign="center";x.textBaseline="middle";x.fillText(t,W/2,y)};
+  const ball=(cx,cy,rad,n,bg,fg)=>{x.beginPath();x.arc(cx,cy,rad,0,Math.PI*2);x.fillStyle=bg;x.fill();x.font=`${Math.round(rad*.9)}px ${N}`;x.fillStyle=fg;x.textAlign="center";x.textBaseline="middle";x.fillText(pad(n),cx,cy+rad*.06)};
+  const row=(arr,y,rad,col,maxPer=5)=>{const per=Math.min(arr.length,maxPer),gap=rad*2.5;arr.forEach((n,i)=>{const rI=Math.floor(i/per),k=i%per,cnt=Math.min(per,arr.length-rI*per);
+    ball(W/2+(k-(cnt-1)/2)*gap,y+rI*gap,rad,n,...col(n))});return Math.ceil(arr.length/per)};
+  x.fillStyle="#FFFFFF";x.fillRect(0,0,W,H);x.fillStyle="#FF801E";x.fillRect(0,0,W,18);
+  T(game.title||"樂透開獎",100,64,"#B85000",F,900);
+  const st=new Date(game.startedAt||Date.now());
+  T(`${st.getMonth()+1}/${st.getDate()} ${pad(st.getHours())}:${pad(st.getMinutes())} 開局・1–${MAXN} 選 6・開 ${DRAW} 顆`,170,30,"#6B7075",F,400);
+  x.fillStyle="#F3F4F5";x.beginPath();x.roundRect(80,220,W-160,150,24);x.fill();
+  T(tk.co?`玩家・${tk.co}`:"玩家",262,28,"#6B7075",F,400);T(tk.name,320,64,"#26282A",F,900);
+  T("本局開出號碼",430,32,"#6B7075",F,700);
+  const sorted=balls.slice().sort((a,b)=>a-b),rows=row(sorted,505,46,n=>n%2?["#FF801E","#2A1300"]:["#00A3E0","#00202D"],DRAW>10?6:5);
+  const y2=505+rows*115+40;T("我的號碼（綠色＝對中）",y2,32,"#6B7075",F,700);
+  const pr=row(tk.picks,y2+80,54,n=>balls.includes(n)?["#1FA971","#03261A"]:["#E3E5E7","#6B7075"],6);
+  const yp=y2+80+pr*135+40;
+  if(r.t!=null){x.fillStyle="#FFF1E5";x.beginPath();x.roundRect(80,yp-20,W-160,230,28);x.fill();x.strokeStyle="#FF801E";x.lineWidth=6;x.stroke();
+    T(TIERS[r.t],yp+70,110,"#B85000",F,900);T(`對中 ${r.m} 個號碼`,yp+165,40,"#26282A",F,700)}
+  else{T("本局未中獎",yp+60,72,"#6B7075",F,900);T(`對中 ${r.m} 個號碼`,yp+140,38,"#6B7075",F,700)}
+  const now=new Date();T(`儲存時間 ${now.getMonth()+1}/${now.getDate()} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}・局號 ${String(game.round).slice(-6)}`,H-60,26,"#9AA0A6",F,400);
+  return c;
+}
+async function showResultImage(tk,balls,r){
+  try{await document.fonts?.ready}catch(e){}
+  const c=resultCanvas(tk,balls,r),url=c.toDataURL("image/jpeg",.95),fname=`lotto-result_${String(game.round).slice(-6)}.jpg`;
+  const ov=document.createElement("div");ov.setAttribute("role","dialog");ov.setAttribute("aria-label","我的結果圖");
+  ov.style.cssText="position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;overflow:auto";
+  ov.innerHTML=`<img src="${url}" alt="我的開獎結果" style="max-width:min(100%,420px);max-height:70vh;border-radius:12px;background:#fff;-webkit-touch-callout:default">
+    <div style="color:#fff;font-size:14px;text-align:center">iPhone／Android：<b>長按圖片</b>就能存到相簿</div>
+    <div class="acts" style="justify-content:center"><a class="btn-main" id="rDl" href="${url}" download="${esc(fname)}" style="text-decoration:none;border-radius:10px;padding:10px 16px;font-weight:700">下載圖片</a>
+    <button class="btn-blue" id="rShare" hidden>分享／儲存</button><button class="btn-ghost" id="rClose" style="color:#fff;border-color:#fff">關閉</button></div>`;
+  document.body.appendChild(ov);
+  const close=()=>ov.remove();ov.querySelector("#rClose").addEventListener("click",close);ov.addEventListener("click",e=>{if(e.target===ov)close()});
+  c.toBlob(bl=>{if(!bl)return;const f=new File([bl],fname,{type:"image/jpeg"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){const sb=ov.querySelector("#rShare");sb.hidden=false;
+      sb.addEventListener("click",()=>navigator.share({files:[f],title:"我的樂透結果"}).catch(()=>{}))}},"image/jpeg",.95);
+}
+
+/* ---------- 主持人下載結果（CSV，Excel 可直接開） ---------- */
+/* 只下載目前這一局（現場只玩一局，避免混到測試的局） */
+function finishedRounds(){const last=Object.values(gHist).filter(g=>g.phase==="done").sort((a,b)=>(b.startedAt||0)-(a.startedAt||0))[0];return (game?[gHist[game.round]||game]:last?[last]:[]).filter(g=>g.phase==="done"&&Array.isArray(g.balls)&&g.balls.length).sort((a,b)=>(a.startedAt||0)-(b.startedAt||0))}
+function downloadCsv(){
+  const rounds=finishedRounds();if(!rounds.length)return;
+  const q=v=>{v=String(v??"");return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const tm=ms=>{const d=new Date(ms);return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+  const nums=a=>a.slice().sort((x,y)=>x-y).map(pad).join(" ");
+  const rows=[["局次","開局時間","號碼範圍","開出號碼","玩家","公司","選的號碼","對中號碼","對中數","獎項","獎金"]];let stat=null;
+  rounds.forEach((g,i)=>{const tiers=normTiers(g.prizes),need=+g.draw||6;
+    const ps=Object.values(pHist[g.round]||{}).map(p=>{const hit=p.picks.filter(n=>g.balls.includes(n)),m=hit.length,dn=g.balls.length>=need,t=dn&&m>=3?6-m:dn&&m===0?4:null;return {...p,hit,m,t}})
+      .sort((a,b)=>(a.t??99)-(b.t??99)||b.m-a.m||String(a.name).localeCompare(String(b.name),"zh-Hant"));
+    /* 獎金：用開局時的設定，沒有的話用這台裝置目前的設定 */
+    const amt=(Array.isArray(g.amounts)&&g.amounts.some(x=>+x>0)?g.amounts:(cfg.amounts||[])).map(x=>+x||0),money=t=>t!=null?(amt[t]||0):0;
+    if(!ps.length)rows.push([i+1,tm(g.startedAt),`1–${g.maxn||30}`,nums(g.balls),"（無人投注）","","","","","",""]);
+    ps.forEach(p=>rows.push([i+1,tm(g.startedAt),`1–${g.maxn||30}`,nums(g.balls),p.name||"玩家",p.co||"未填",nums(p.picks),nums(p.hit),p.m,p.t!=null?tiers[p.t]:"未中獎",money(p.t)]));
+    stat={ps,tiers,amt,money}});
+  /* 統計：各獎項 × 公司 人數與金額，最後是兩家合計 */
+  if(stat){const {ps,tiers,amt,money}=stat,cos=[...COS,...(ps.some(p=>!COS.includes(p.co))?["未填"]:[])],coOf=p=>COS.includes(p.co)?p.co:"未填";
+    const nIn=(t,c)=>ps.filter(p=>p.t===t&&coOf(p)===c).length,fmt=n=>n.toLocaleString("en-US");
+    rows.push([],["【獎金統計】"],["獎項","每人獎金",...cos.map(c=>c+" 人數"),"合計人數",...cos.map(c=>c+" 金額"),"合計金額"]);
+    [0,1,2,3,4].forEach(t=>{const ns=cos.map(c=>nIn(t,c)),tot=ns.reduce((a,b)=>a+b,0);rows.push([tiers[t],amt[t]||0,...ns,tot,...ns.map(n=>n*(amt[t]||0)),tot*(amt[t]||0)])});
+    const sumN=c=>ps.filter(p=>p.t!=null&&coOf(p)===c).length,sumM=c=>ps.filter(p=>coOf(p)===c).reduce((a,p)=>a+money(p.t),0);
+    const allN=cos.reduce((a,c)=>a+sumN(c),0),allM=cos.reduce((a,c)=>a+sumM(c),0);
+    rows.push(["合計","",...cos.map(sumN),allN,...cos.map(sumM),allM]);
+    rows.push([],["【兩家公司花費】"],["公司","投注人數","中獎人數","獎金合計"]);
+    cos.forEach(c=>rows.push([c,ps.filter(p=>coOf(p)===c).length,sumN(c),sumM(c)]));
+    rows.push(["兩家合計",ps.length,allN,allM]);
+    if(!amt.some(x=>x>0))rows.push([],["※ 尚未在「設定」填寫各獎金額，金額都以 0 計算"]);}
+  const csv="\ufeff"+rows.map(r=>r.map(q).join(",")).join("\r\n");
+  const d=new Date(),a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  a.download=`lotto-results_${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.csv`;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
 
 /* ---------- actions ---------- */
 async function writeGame(next){
   if(busy)return;busy=true;renderHost();
-  next={...next,t:Date.now()};
-  if(await pub(TOPIC,next))onGame(next);else showMsg("沒送出去，網路不穩，請再按一次。",true);
+  next={...next,t:Math.max(Date.now(),lastT+1)};
+  if(await pub(TOPIC,next))onGame(next);else{const n=mqClients.filter(c=>c.connected).length;showMsg(n?"沒送出去，網路不穩，請再按一次。":"沒送出去：這支手機目前連不上任何同步伺服器（看頁面最下方的狀態）。請換網路（Wi-Fi／行動網路互換）後重新整理再試。",true)}
   busy=false;renderHost();
 }
-function openRound(){closeCfg();writeGame({round:"r"+Date.now(),phase:"betting",balls:[],startedAt:Date.now(),title:cfg.title,sub:cfg.sub,maxn:cfg.maxn,draw:cfg.draw,prizes:cfg.prizes})}
+function goIdle(){closeCfg();writeGame({round:"idle"+Date.now(),phase:"idle",balls:[]})}
+function openRound(){closeCfg();writeGame({round:"r"+Date.now(),phase:"betting",balls:[],startedAt:Date.now(),title:cfg.title,sub:cfg.sub,maxn:cfg.maxn,draw:cfg.draw,prizes:cfg.prizes,amounts:cfg.amounts||[0,0,0,0,0]})}
 function drawBall1(){const b=game.balls||[];if(b.length>=DRAW||animating)return;
   const left=[...Array(MAXN)].map((_,i)=>i+1).filter(n=>!b.includes(n));
   const nb=b.concat(left[rnd(left.length)]);writeGame({...game,balls:nb,phase:nb.length>=DRAW?"done":"drawing"})}
 async function submitBet(name){
   if(!name||picks.length!==PICK)return;store.set("partylotto:name",name);
-  localTicket={name,picks:picks.slice(),round:game.round};editing=false;renderAll();
-  const rec={id:uid,name,picks:picks.slice(),round:game.round,t:Date.now()};
+  localTicket={name,co:coSel,picks:picks.slice(),round:game.round};editing=false;renderAll();
+  const rec={id:uid,name,co:coSel,picks:picks.slice(),round:game.round,t:Date.now()};
   writeFailed=!(await pub(TP,rec));if(!writeFailed)onPlayer(rec);
   renderAll();
 }
 
 /* ---------- boot ---------- */
 if(isHost)setRange(cfg.maxn,cfg.draw);readColors();sizeCanvas();fillDrum([]);requestAnimationFrame(frame);renderAll();
-addEventListener("resize",sizeCanvas);
+addEventListener("resize",()=>{sizeCanvas();const w=isScreen();if(w!==document.body.classList.contains("screen")){renderAll();requestAnimationFrame(sizeCanvas)}});
 $("#bgmBtn").hidden=!(isHost||isScreen());$("#bgmBtn").textContent="背景音樂："+(bgmOn?"開":"關");$("#bgmBtn").setAttribute("aria-pressed",bgmOn);$("#bgmBtn").addEventListener("click",()=>setBgm(!bgmOn));
 $("#sndBtn").textContent="音效："+(soundOn?"開":"關");$("#sndBtn").setAttribute("aria-pressed",soundOn);$("#sndBtn").addEventListener("click",()=>setSound(!soundOn));
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",readColors);
 new MutationObserver(readColors).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 addEventListener("hashchange",()=>location.reload());
 let rq=0;function schedule(){if(!rq)rq=requestAnimationFrame(()=>{rq=0;renderAll()})}
-function onGame(d){
-  if(!Array.isArray(d.balls)||typeof d.phase!=="string")return;if(game&&d.t<game.t)return;
-  const prevRound=game?.round;game=d;
-  setRange(+d.maxn||30,+d.draw||6);TIERS=Array.isArray(d.prizes)&&d.prizes.length===4?d.prizes.map(String):DEF_TIERS;
-  if(game.round!==prevRound){picks=[];editing=false;confirmClose=confirmNew=confirmEnd=moreOpen=false}
-  syncDrum();schedule();
+let lastT=0,lastKey="";
+function onGame(d,replay){
+  if(!Array.isArray(d.balls)||typeof d.phase!=="string")return;
+  const key=d.round+"|"+d.phase+"|"+d.balls.length;if(d.t<lastT||(d.t===lastT&&key===lastKey))return;lastT=d.t;lastKey=key;
+  /* 「待機」或超過 1 小時的舊局（例如之前測試留下的）：大家都回到「等主持人開放投注」，不能投注 */
+  const stale=d.phase!=="idle"&&Date.now()-d.t>1*3600e3; /* 以「主持人最後一次操作」起算 1 小時 */
+  if(d.phase==="idle"||stale){if(d.phase!=="idle"){const g=gHist[d.round];if(!g||g.t<=d.t)gHist[d.round]=d}
+    game=null;boardAll=false;picks=[];editing=false;confirmClose=confirmNew=confirmEnd=confirmRestart=moreOpen=false;
+    clearTimeout(onGame._rt);queue=[];popBall=null;syncDrum(true);schedule();return}
+  const prevRound=game?.round;game=d;{const g=gHist[d.round];if(!g||g.t<=d.t)gHist[d.round]=d}
+  setRange(+d.maxn||30,+d.draw||6);TIERS=normTiers(d.prizes);
+  if(game.round!==prevRound){boardAll=false;picks=[];editing=false;confirmClose=confirmNew=confirmEnd=confirmRestart=moreOpen=false}
+  /* 舊紀錄會一次湧進好幾十筆：等最後一筆到了才更新搖獎機，中間的狀態不畫，避免球在機器裡亂跳 */
+  if(replay){clearTimeout(onGame._rt);onGame._rt=setTimeout(()=>{syncDrum(true);schedule()},250)}else{clearTimeout(onGame._rt);syncDrum(false)}
+  schedule();
 }
-function onPlayer(d){if(!Array.isArray(d.picks))return;const o=pmap[d.id];if(o&&o.t>d.t)return;pmap[d.id]=d;players=Object.values(pmap);schedule()}
+function onPlayer(d){if(!Array.isArray(d.picks))return;{const h=pHist[d.round]||(pHist[d.round]={}),o2=h[d.id];if(!o2||o2.t<=d.t)h[d.id]=d}const o=pmap[d.id];if(o&&o.t>d.t)return;pmap[d.id]=d;players=Object.values(pmap);schedule()}
 connect(onGame,onPlayer);
 </script>
 <script src="../../shared/nav.js"></script>
